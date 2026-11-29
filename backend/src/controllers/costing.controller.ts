@@ -49,8 +49,20 @@ export const getRecipeDetailsRecursive = async (
   let purchasePrice = 0;
   let unitCost = 0;
 
+  // Auto-correct model if item was mistakenly stored under wrong model
   if (itemModel === 'RawMaterial') {
-    const rm = await getCachedDoc(RawMaterial, itemId, userId, cache);
+    let rm = await getCachedDoc(RawMaterial, itemId, userId, cache);
+    if (!rm) {
+      // Check if it is actually a SemiFinishedGood or PreparationMaster
+      const sfgFallback = await getCachedDoc(SemiFinishedGood, itemId, userId, cache);
+      if (sfgFallback) {
+        return getRecipeDetailsRecursive(cache, 'SemiFinishedGood', itemId, quantityNeeded, userId, parentName, parentId, parentModel, rawRecipeQuantity, recipeYield, parentYieldRatio, visited);
+      }
+      const prepFallback = await getCachedDoc(PreparationMaster, itemId, userId, cache);
+      if (prepFallback) {
+        return getRecipeDetailsRecursive(cache, 'PreparationMaster', itemId, quantityNeeded, userId, parentName, parentId, parentModel, rawRecipeQuantity, recipeYield, parentYieldRatio, visited);
+      }
+    }
     if (rm) {
       name = rm.name;
       unit = rm.consumptionUnit;

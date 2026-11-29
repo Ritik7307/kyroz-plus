@@ -6,6 +6,8 @@ import User from '../models/User';
 import Session from '../models/Session';
 import { AuthRequest } from '../middleware/auth.middleware';
 import { syncMasterSopsForUser } from '../services/sop.service';
+import { seedBlueprints } from '../services/blueprintSeeder.service';
+import Dish from '../models/Dish';
 import { Resend } from 'resend';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'kyroz_super_secret_key_123';
@@ -53,6 +55,17 @@ export const signup = async (req: Request, res: Response): Promise<void> => {
     });
 
     await newUser.save();
+
+    // Automatically seed recipes and dishes for new accounts in the background
+    setImmediate(async () => {
+      try {
+        await seedBlueprints(newUser._id);
+        await syncMasterSopsForUser(newUser._id as any);
+        console.log(`[AUTH] Auto-seeded recipes and SOPs for new user ${newUser.email}`);
+      } catch (seedErr) {
+        console.error('[AUTH] Auto-seed failed on signup:', seedErr);
+      }
+    });
 
     res.status(201).json({ message: 'User created successfully' });
   } catch (error: any) {
@@ -117,9 +130,18 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       }
     }
 
-    // Sync Master SOPs in background after response is sent
-    setTimeout(() => {
-      syncMasterSopsForUser(user._id as any).catch(err => console.error('BG Sync failed:', err));
+    // Sync Master SOPs & ensure dishes/recipes exist in background after response is sent
+    setTimeout(async () => {
+      try {
+        await syncMasterSopsForUser(user._id as any);
+        const dishCount = await Dish.countDocuments({ userId: user._id });
+        if (dishCount === 0) {
+          console.log(`[AUTH] User ${user.email} has 0 dishes. Auto-seeding blueprints...`);
+          await seedBlueprints(user._id);
+        }
+      } catch (err) {
+        console.error('BG Sync/Seed failed:', err);
+      }
     }, 2000);
 
     const token = jwt.sign(

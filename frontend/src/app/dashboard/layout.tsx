@@ -207,8 +207,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
   }
 
-  const mainLinks = navLinks.filter((link) => ['dashboard', 'pos', 'kot', 'inventory', 'sop', 'ai', 'costing', 'elite'].includes(link.id));
-  const moreLinks = navLinks.filter((link) => !['dashboard', 'pos', 'kot', 'inventory', 'sop', 'ai', 'costing', 'elite'].includes(link.id));
+  // Keep desktop header links compact to prevent horizontal scroll and pushing profile off-screen
+  const mainLinks = navLinks.filter((link) => ['dashboard', 'pos', 'kot', 'sop', 'inventory'].includes(link.id));
+  const moreLinks = navLinks.filter((link) => !['dashboard', 'pos', 'kot', 'sop', 'inventory'].includes(link.id));
   const isMoreActive = moreLinks.some((link) => pathname === link.path);
   
   let isLocked = false;
@@ -258,7 +259,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         permissions={user?.permissions || []}
       />
 
-      <header className="h-24 border-b border-foreground/5 bg-background/50 backdrop-blur-xl sticky top-0 z-50 px-4 md:px-8 flex items-center justify-between print:hidden">
+      <header className="h-20 lg:h-24 border-b border-foreground/5 bg-background/50 backdrop-blur-xl sticky top-0 z-50 px-3 sm:px-4 md:px-6 lg:px-8 flex items-center justify-between print:hidden max-w-full overflow-hidden">
         {/* Left Section: Menu & Logo */}
         <div className="flex items-center gap-4 min-w-fit">
           <button 
@@ -280,7 +281,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </div>
 
         {/* Center Section: Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-6 mx-4">
+        <nav className="hidden xl:flex items-center gap-3 2xl:gap-5 mx-2 min-w-0 flex-shrink">
           {mainLinks.map((link) => {
             const Icon = (link as any).icon;
             const isActive = pathname === link.path;
@@ -288,7 +289,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <Link 
                 key={link.path}
                 href={link.path} 
-                className={`flex items-center gap-2 transition-all py-2 border-b-2 whitespace-nowrap text-xs font-black uppercase tracking-widest ${
+                className={`flex items-center gap-1.5 2xl:gap-2 transition-all py-2 border-b-2 whitespace-nowrap text-[11px] 2xl:text-xs font-black uppercase tracking-wider 2xl:tracking-widest ${
                   isActive 
                     ? 'text-gold border-gold' 
                     : 'text-foreground/60 hover:text-foreground border-transparent'

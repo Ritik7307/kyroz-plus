@@ -724,26 +724,29 @@ export default function CostingMaster() {
                   localIngredients.map((ing: any, index: number) => (
                     <div 
                       key={`${ing.itemId}-${index}`}
-                      className={`group relative p-3 sm:p-4 rounded-xl sm:rounded-2xl transition-all duration-300 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 overflow-hidden bg-white/[0.02] border border-border hover:bg-white/[0.04] hover:border-border ${
+                      className={`group relative p-3 sm:p-4 rounded-xl sm:rounded-2xl transition-all duration-300 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 overflow-hidden bg-white/[0.02] border border-border hover:bg-white/[0.04] hover:border-border w-full max-w-full ${
                         ing.isSubIngredient 
-                          ? 'ml-4 sm:ml-8 md:ml-12 border-dashed opacity-80' 
+                          ? 'ml-2 sm:ml-6 md:ml-12 border-dashed opacity-85' 
                           : ''
                       }`}
                     >
-                      <div className="flex items-center gap-3 sm:gap-5 min-w-0">
-                        <div className="w-14 sm:w-16 h-12 sm:h-14 bg-card shadow-sm rounded-xl sm:rounded-2xl flex flex-col items-center justify-center border border-border shrink-0">
+                      {/* Top / Left: Quantity Badge & Title / Contribution */}
+                      <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0 flex-1 w-full">
+                        <div className="w-13 sm:w-16 h-12 sm:h-14 bg-card shadow-sm rounded-xl flex flex-col items-center justify-center border border-border shrink-0 py-1">
                           <input
                             type="number"
                             value={ing.quantity}
                             onChange={(e) => handleUpdateIngredientQuantity(index, e.target.value)}
-                            className="w-12 sm:w-14 bg-transparent text-center text-xs sm:text-sm font-black text-foreground outline-none focus:text-gold"
+                            className="w-11 sm:w-14 bg-transparent text-center text-xs sm:text-sm font-black text-foreground outline-none focus:text-gold"
                           />
-                          <span className="text-[8px] font-black text-foreground/40 uppercase tracking-wider">{ing.unit}</span>
+                          <span className="text-[8px] font-black text-foreground/40 uppercase tracking-tight">{ing.unit || 'unit'}</span>
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                            {ing.isSubIngredient && <span className="text-gold text-xs font-bold mr-0.5">↳</span>}
-                            <h4 className="font-bold text-foreground uppercase tracking-tight text-sm sm:text-base md:text-lg break-words leading-tight">{ing.name}</h4>
+                        <div className="min-w-0 flex-1 overflow-hidden">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            {ing.isSubIngredient && <span className="text-gold text-xs font-bold mr-0.5 shrink-0">↳</span>}
+                            <h4 className="font-bold text-foreground uppercase tracking-tight text-xs sm:text-sm md:text-base break-words leading-snug">
+                              {ing.name && ing.name !== 'Unknown Ingredient' ? ing.name : (ing.itemModel === 'SemiFinishedGood' ? 'Base Gravy / SFG' : 'Raw Ingredient')}
+                            </h4>
                             <span className={`text-[8px] font-black px-1.5 py-0.5 rounded-full shrink-0 ${
                               ing.itemModel === 'RawMaterial' ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20' :
                               ing.itemModel === 'SemiFinishedGood' ? 'bg-orange-500/10 text-orange-400 border border-orange-500/20' :
@@ -753,44 +756,44 @@ export default function CostingMaster() {
                             </span>
                           </div>
                           <p className="text-[10px] sm:text-xs text-muted-foreground uppercase font-bold tracking-tight mt-1 leading-snug break-words">
-                            {ing.isSubIngredient ? `Used in ${ing.parentSfgName} • ` : ''}Calculated contribution: <span className="text-foreground/80">₹{ing.totalCost.toFixed(2)}</span>
+                            {ing.isSubIngredient ? `Used in ${ing.parentSfgName || 'Prep'} • ` : ''}Cost: <span className="text-gold font-black">₹{Number(ing.totalCost || 0).toFixed(2)}</span>
                           </p>
                         </div>
                       </div>
 
-                      {/* Ingredient Cost Editing Input */}
-                      <div className="flex items-center justify-between md:justify-end gap-3 sm:gap-4 border-t md:border-t-0 pt-3 md:pt-0 border-border/60">
-                        <div className="space-y-1 text-left md:text-right flex items-center justify-between md:block w-full md:w-auto">
-                          <label className="text-[9px] sm:text-[10px] font-black text-muted-foreground uppercase tracking-wider block">
-                            Purchase / {ing.rateUnit === 'gm' ? 'kg' : ing.rateUnit === 'ml' ? 'L' : ing.rateUnit}
+                      {/* Bottom / Right: Ingredient Cost Editing Input */}
+                      <div className="flex items-center justify-between md:justify-end gap-2 sm:gap-3 border-t md:border-t-0 pt-2.5 md:pt-0 border-border/50 w-full md:w-auto shrink-0">
+                        <div className="flex items-center justify-between md:justify-end gap-2 w-full md:w-auto">
+                          <label className="text-[9px] sm:text-[10px] font-black text-muted-foreground uppercase tracking-wider block shrink-0">
+                            Rate / {ing.rateUnit === 'gm' ? 'kg' : ing.rateUnit === 'ml' ? 'L' : (ing.rateUnit || 'unit')}:
                           </label>
-                          <div className="flex items-center gap-1.5 sm:gap-2">
-                            <div className="relative w-24 sm:w-28">
-                              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground text-xs font-bold">₹</span>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <div className="relative w-20 sm:w-26">
+                              <span className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground text-[11px] font-bold">₹</span>
                               <input 
                                 type="number" 
-                                value={editingPrices[ing.itemId] !== undefined ? editingPrices[ing.itemId] : ing.purchasePrice}
+                                value={editingPrices[ing.itemId] !== undefined ? editingPrices[ing.itemId] : (ing.purchasePrice || 0)}
                                 onChange={(e) => handlePriceChange(ing.itemId, e.target.value)}
-                                className="w-full bg-card shadow-sm border border-border rounded-lg py-1.5 pl-6 pr-2 text-xs font-bold outline-none focus:border-gold/50 text-gold"
+                                className="w-full bg-card shadow-sm border border-border rounded-lg py-1 pl-5 pr-1.5 text-xs font-bold outline-none focus:border-gold/50 text-gold"
                                 placeholder="0.00"
                               />
                             </div>
                             <button
                               disabled={savingIngredientId === ing.itemId}
                               onClick={() => handleSaveIngredientPrice(ing.itemId, ing.itemModel)}
-                              className="h-8 w-8 rounded-lg bg-gold hover:bg-gold/80 disabled:opacity-50 text-black flex items-center justify-center transition-all shrink-0"
+                              className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-gold hover:bg-gold/80 disabled:opacity-50 text-black flex items-center justify-center transition-all shrink-0"
                               title="Update Ingredient Price"
                             >
                               {savingIngredientId === ing.itemId ? (
-                                <Loader2 className="animate-spin" size={14} />
+                                <Loader2 className="animate-spin" size={13} />
                               ) : (
-                                <Save size={14} />
+                                <Save size={13} />
                               )}
                             </button>
                             {!ing.isSubIngredient && (
                               <button
                                 onClick={() => handleRemoveIngredient(ing.itemId)}
-                                className="h-8 w-8 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-500 flex items-center justify-center transition-all shrink-0"
+                                className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-500 flex items-center justify-center transition-all shrink-0"
                                 title="Remove Ingredient"
                               >
                                 ✕
