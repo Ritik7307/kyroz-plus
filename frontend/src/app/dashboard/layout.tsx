@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 import { GlobalSearch, ToastContainer, Toast } from '@/components/dashboard/GlobalSearch';
 import NotificationPanel from '@/components/dashboard/NotificationPanel';
-import FloatingKOSA from '@/components/dashboard/FloatingKOSA';
+
 import { motion, AnimatePresence } from 'framer-motion';
 import { API_URL } from '@/lib/api';
 import ConnectivityStatus from '@/components/ConnectivityStatus';
@@ -199,12 +199,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   if (currentPlan === 'Pro') currentPlan = 'Growth';
   if (currentPlan === 'Elite') currentPlan = 'Scale';
 
+  // If user is not Admin and has no valid active expiry date, treat as None (Expired/Payment Required)
+  if (user?.role === 'user' && currentPlan !== 'None' && currentPlan !== 'Admin') {
+    const expiry = user?.subscriptionExpiryDate ? new Date(user.subscriptionExpiryDate) : null;
+    if (!expiry || new Date() > expiry) {
+      currentPlan = 'None';
+    }
+  }
+
   const mainLinks = navLinks.filter((link) => ['dashboard', 'pos', 'kot', 'inventory', 'sop', 'ai', 'costing', 'elite'].includes(link.id));
   const moreLinks = navLinks.filter((link) => !['dashboard', 'pos', 'kot', 'inventory', 'sop', 'ai', 'costing', 'elite'].includes(link.id));
   const isMoreActive = moreLinks.some((link) => pathname === link.path);
   
   let isLocked = false;
-  let isChefLocked = false;
   if (user?.role === 'user') { // Only apply locks to the owner, staff bypass this (their access is dictated by owner's plan theoretically, or they just do their job)
     const isMembershipRoute = pathname.startsWith('/dashboard/membership');
     const isAccountRoute = pathname.startsWith('/dashboard/account');
@@ -215,11 +222,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     
     if (currentPlan === 'None') {
       if (!isMembershipRoute && !isAccountRoute) isLocked = true;
-      isChefLocked = true;
     } else if (currentPlan === 'Starter') {
       // Starter plan doesn't have AI, Costing, Wastage, or Marketing
       if (isAiRoute || isCostingRoute || isWastageRoute || isMarketingRoute) isLocked = true;
-      isChefLocked = true;
     } else if (currentPlan === 'Growth') {
       // Growth (Premium) plan now has access to everything except maybe some scale-only things.
       // We will no longer lock marketing.
@@ -403,7 +408,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </div>
       </main>
 
-      {pathname === '/dashboard' && <FloatingKOSA isLocked={isChefLocked} />}
+
       <NotificationPanel 
         isOpen={isNotificationsOpen} 
         setIsOpen={setIsNotificationsOpen} 
@@ -496,8 +501,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               © 2026 KYROZ TECHNOLOGIES PVT LTD. ALL RIGHTS RESERVED.
             </p>
             <div className="flex gap-6 md:gap-8">
-              <Link href="#" className="text-[10px] font-black text-foreground/60 hover:text-gold uppercase tracking-widest">Privacy Policy</Link>
-              <Link href="#" className="text-[10px] font-black text-foreground/60 hover:text-gold uppercase tracking-widest">Terms of Service</Link>
+              <Link href="/privacy-policy" className="text-[10px] font-black text-foreground/60 hover:text-gold uppercase tracking-widest">Privacy Policy</Link>
+              <Link href="/terms-of-service" className="text-[10px] font-black text-foreground/60 hover:text-gold uppercase tracking-widest">Terms of Service</Link>
             </div>
           </div>
         </div>

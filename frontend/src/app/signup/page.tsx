@@ -18,6 +18,7 @@ export default function SignupPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [isAgeConsent18Plus, setIsAgeConsent18Plus] = useState(false);
   
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -27,11 +28,16 @@ export default function SignupPage() {
     setError('');
     setIsLoading(true);
 
+    if (!isAgeConsent18Plus) {
+      setError('You must confirm that you are 18 years of age or older in accordance with the DPDP Act.');
+      return;
+    }
+
     try {
       const res = await fetch(`${API_URL}/api/auth/signup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, name, phone, shopName, shopAddress, gstNumber }),
+        body: JSON.stringify({ email, password, name, phone, shopName, shopAddress, gstNumber, isAgeConsent18Plus }),
       });
 
       const data = await res.json();
@@ -158,6 +164,25 @@ export default function SignupPage() {
                 {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
               </button>
             </div>
+          </div>
+
+          {/* DPDP Act 18+ Age Consent Verification */}
+          <div className="pt-2">
+            <label className="flex items-start gap-3 cursor-pointer group select-none">
+              <input
+                type="checkbox"
+                checked={isAgeConsent18Plus}
+                onChange={(e) => setIsAgeConsent18Plus(e.target.checked)}
+                className="mt-1 h-4 w-4 rounded border-gray-600 text-[#d4af37] focus:ring-[#d4af37] focus:ring-offset-black bg-black accent-[#d4af37] cursor-pointer shrink-0"
+                required
+              />
+              <span className="text-xs text-gray-400 leading-relaxed group-hover:text-gray-300 transition-colors">
+                I confirm that I am <strong className="text-white font-semibold">18 years of age or older</strong> and agree to the collection and processing of my business data in compliance with the <strong className="text-[#d4af37] font-semibold">Digital Personal Data Protection (DPDP) Act</strong> and{' '}
+                <Link href="/privacy-policy" className="text-[#d4af37] underline hover:text-[#f3cc52]">
+                  Privacy Policy
+                </Link>.
+              </span>
+            </label>
           </div>
 
           <button

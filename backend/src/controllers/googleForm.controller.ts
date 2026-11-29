@@ -1,13 +1,10 @@
 import { Request, Response } from 'express';
 import { sendWhatsAppMessage, uploadWhatsAppMedia, sendWhatsAppDocument } from './whatsappWebhook.controller';
-import Groq from 'groq-sdk';
 import { generatePdfFromHtml } from '../services/pdfGenerator.service';
 import { marked } from 'marked';
 import PurchaseReminder from '../models/PurchaseReminder';
 import WhatsAppOptOut from '../models/WhatsAppOptOut';
 import PendingReport from '../models/PendingReport';
-
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
 // In-memory cache to prevent processing duplicate triggers from Google Apps Script
 const processedPhonesCache = new Set<string>();

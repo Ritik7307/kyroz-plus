@@ -19,6 +19,7 @@ export interface IUser extends Document {
   otpExpiresAt?: Date;
   paymentQrCode?: string;
   isLocation?: boolean;
+  isAgeConsent18Plus?: boolean;
   whatsappConnected?: boolean;
   whatsappCredentials?: {
     wabaId?: string;
@@ -49,6 +50,7 @@ const UserSchema: Schema = new Schema(
     otpExpiresAt: { type: Date },
     paymentQrCode: { type: String },
     isLocation: { type: Boolean, default: false },
+    isAgeConsent18Plus: { type: Boolean, default: false },
     whatsappConnected: { type: Boolean, default: false },
     whatsappCredentials: {
       wabaId: { type: String },

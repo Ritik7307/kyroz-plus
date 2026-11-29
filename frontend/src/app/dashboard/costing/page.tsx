@@ -697,54 +697,54 @@ export default function CostingMaster() {
           <p className="text-foreground/40 font-bold uppercase tracking-widest text-xs">Recalculating plate costing...</p>
         </div>
       ) : costingData ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start relative z-10">
           
           {/* Left Column: Standard Recipe Ledger */}
-          <div className="lg:col-span-8 space-y-10">
-            <div className="bg-card rounded-[2.5rem] border border-border p-8 md:p-12 shadow-2xl relative overflow-hidden">
+          <div className="lg:col-span-8 space-y-6 sm:space-y-10">
+            <div className="bg-card rounded-2xl sm:rounded-[2.5rem] border border-border p-4 sm:p-6 md:p-10 shadow-2xl relative overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-1 bg-gold-gradient opacity-50"></div>
               
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-10 gap-4">
-                <h3 className="text-xl font-black uppercase tracking-[0.2em] flex items-center gap-4">
-                  <div className="w-8 h-8 rounded-lg bg-gold/10 flex items-center justify-center">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 sm:mb-8 gap-3">
+                <h3 className="text-base sm:text-xl font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] flex items-center gap-3">
+                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-gold/10 flex items-center justify-center shrink-0">
                     <Edit2 className="text-gold" size={14} />
                   </div>
                   Standard Recipe Ledger
                 </h3>
                 <div className="flex items-center gap-4">
-                  <span className="text-xs bg-gold/20 border border-gold/30 px-3 py-1.5 rounded-full font-black text-gold uppercase tracking-widest flex items-center gap-2">
+                  <span className="text-[10px] sm:text-xs bg-gold/20 border border-gold/30 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full font-black text-gold uppercase tracking-wider flex items-center gap-1.5">
                     {savingRecipe ? <Loader2 className="animate-spin" size={10} /> : <CheckCircle size={10} />} Recipe Active
                   </span>
                 </div>
               </div>
 
               {/* Ingredient List */}
-              <div className="space-y-4">
+              <div className="space-y-3 sm:space-y-4">
                 {localIngredients && localIngredients.length > 0 ? (
                   localIngredients.map((ing: any, index: number) => (
                     <div 
                       key={`${ing.itemId}-${index}`}
-                      className={`group relative p-4 rounded-3xl transition-all duration-300 flex flex-col md:flex-row md:items-center justify-between gap-6 overflow-hidden bg-white/[0.02] border border-border hover:bg-white/[0.04] hover:border-border ${
+                      className={`group relative p-3 sm:p-4 rounded-xl sm:rounded-2xl transition-all duration-300 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 overflow-hidden bg-white/[0.02] border border-border hover:bg-white/[0.04] hover:border-border ${
                         ing.isSubIngredient 
-                          ? 'ml-8 md:ml-12 border-dashed opacity-80' 
+                          ? 'ml-4 sm:ml-8 md:ml-12 border-dashed opacity-80' 
                           : ''
                       }`}
                     >
-                      <div className="flex items-center gap-6">
-                        <div className="min-w-[4.5rem] px-2 h-14 bg-card shadow-sm rounded-2xl flex flex-col items-center justify-center border border-border shrink-0">
+                      <div className="flex items-center gap-3 sm:gap-5 min-w-0">
+                        <div className="w-14 sm:w-16 h-12 sm:h-14 bg-card shadow-sm rounded-xl sm:rounded-2xl flex flex-col items-center justify-center border border-border shrink-0">
                           <input
                             type="number"
                             value={ing.quantity}
                             onChange={(e) => handleUpdateIngredientQuantity(index, e.target.value)}
-                            className="w-16 bg-transparent text-center text-[14px] font-black text-foreground outline-none focus:text-gold"
+                            className="w-12 sm:w-14 bg-transparent text-center text-xs sm:text-sm font-black text-foreground outline-none focus:text-gold"
                           />
-                          <span className="text-[8px] font-black text-foreground/30 uppercase tracking-widest">{ing.unit}</span>
+                          <span className="text-[8px] font-black text-foreground/40 uppercase tracking-wider">{ing.unit}</span>
                         </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            {ing.isSubIngredient && <span className="text-gold text-xs font-bold mr-1">↳</span>}
-                            <h4 className="font-bold text-foreground uppercase tracking-tight text-lg">{ing.name}</h4>
-                            <span className={`text-[8px] font-black px-2 py-0.5 rounded-full ${
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                            {ing.isSubIngredient && <span className="text-gold text-xs font-bold mr-0.5">↳</span>}
+                            <h4 className="font-bold text-foreground uppercase tracking-tight text-sm sm:text-base md:text-lg break-words leading-tight">{ing.name}</h4>
+                            <span className={`text-[8px] font-black px-1.5 py-0.5 rounded-full shrink-0 ${
                               ing.itemModel === 'RawMaterial' ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20' :
                               ing.itemModel === 'SemiFinishedGood' ? 'bg-orange-500/10 text-orange-400 border border-orange-500/20' :
                               'bg-purple-500/10 text-purple-400 border border-purple-500/20'
@@ -752,21 +752,21 @@ export default function CostingMaster() {
                               {ing.itemModel === 'RawMaterial' ? 'RAW' : ing.itemModel === 'SemiFinishedGood' ? 'SFG' : 'PKG'}
                             </span>
                           </div>
-                          <p className="text-xs text-muted-foreground uppercase font-black tracking-widest mt-1">
-                            {ing.isSubIngredient ? `Used in ${ing.parentSfgName} • ` : ''}Calculated contribution: ₹{ing.totalCost.toFixed(2)}
+                          <p className="text-[10px] sm:text-xs text-muted-foreground uppercase font-bold tracking-tight mt-1 leading-snug break-words">
+                            {ing.isSubIngredient ? `Used in ${ing.parentSfgName} • ` : ''}Calculated contribution: <span className="text-foreground/80">₹{ing.totalCost.toFixed(2)}</span>
                           </p>
                         </div>
                       </div>
 
                       {/* Ingredient Cost Editing Input */}
-                      <div className="flex items-center justify-between md:justify-end gap-6 border-t md:border-t-0 pt-4 md:pt-0 border-border">
-                        <div className="space-y-1 text-left md:text-right">
-                          <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block">
+                      <div className="flex items-center justify-between md:justify-end gap-3 sm:gap-4 border-t md:border-t-0 pt-3 md:pt-0 border-border/60">
+                        <div className="space-y-1 text-left md:text-right flex items-center justify-between md:block w-full md:w-auto">
+                          <label className="text-[9px] sm:text-[10px] font-black text-muted-foreground uppercase tracking-wider block">
                             Purchase / {ing.rateUnit === 'gm' ? 'kg' : ing.rateUnit === 'ml' ? 'L' : ing.rateUnit}
                           </label>
-                          <div className="flex items-center gap-2">
-                            <div className="relative w-28">
-                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs font-bold">₹</span>
+                          <div className="flex items-center gap-1.5 sm:gap-2">
+                            <div className="relative w-24 sm:w-28">
+                              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground text-xs font-bold">₹</span>
                               <input 
                                 type="number" 
                                 value={editingPrices[ing.itemId] !== undefined ? editingPrices[ing.itemId] : ing.purchasePrice}
@@ -778,7 +778,7 @@ export default function CostingMaster() {
                             <button
                               disabled={savingIngredientId === ing.itemId}
                               onClick={() => handleSaveIngredientPrice(ing.itemId, ing.itemModel)}
-                              className="h-8 w-8 rounded-lg bg-gold hover:bg-gold/80 disabled:opacity-50 text-black flex items-center justify-center transition-all"
+                              className="h-8 w-8 rounded-lg bg-gold hover:bg-gold/80 disabled:opacity-50 text-black flex items-center justify-center transition-all shrink-0"
                               title="Update Ingredient Price"
                             >
                               {savingIngredientId === ing.itemId ? (
@@ -790,7 +790,7 @@ export default function CostingMaster() {
                             {!ing.isSubIngredient && (
                               <button
                                 onClick={() => handleRemoveIngredient(ing.itemId)}
-                                className="h-8 w-8 ml-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-500 flex items-center justify-center transition-all"
+                                className="h-8 w-8 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-500 flex items-center justify-center transition-all shrink-0"
                                 title="Remove Ingredient"
                               >
                                 ✕
@@ -802,21 +802,21 @@ export default function CostingMaster() {
                     </div>
                   ))
                 ) : (
-                  <div className="py-24 text-center border border-dashed border-border rounded-[2.5rem] flex flex-col items-center gap-4">
-                    <div className="w-16 h-16 rounded-full bg-card shadow-sm flex items-center justify-center text-foreground/10">
-                      <Lock size={32} />
+                  <div className="py-16 sm:py-24 text-center border border-dashed border-border rounded-2xl sm:rounded-[2.5rem] flex flex-col items-center gap-4">
+                    <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-card shadow-sm flex items-center justify-center text-foreground/10">
+                      <Lock size={28} />
                     </div>
-                    <p className="text-foreground/10 font-black uppercase tracking-[0.4em] text-xs">No ingredients mapped to this recipe</p>
+                    <p className="text-foreground/20 font-black uppercase tracking-[0.2em] sm:tracking-[0.4em] text-xs">No ingredients mapped to this recipe</p>
                   </div>
                 )}
                 
                 {/* Save Recipe Button */}
                 {localIngredients.length > 0 && (
-                  <div className="mt-6 flex justify-end">
+                  <div className="mt-6 flex justify-stretch sm:justify-end">
                     <button
                       onClick={handleUpdateRecipe}
                       disabled={savingRecipe}
-                      className="bg-gold text-black px-8 py-3 rounded-xl font-black uppercase text-xs tracking-widest hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
+                      className="w-full sm:w-auto justify-center bg-gold text-black px-6 sm:px-8 py-3 rounded-xl font-black uppercase text-xs tracking-widest hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2"
                     >
                       {savingRecipe ? (
                         <Loader2 className="animate-spin" size={16} />
@@ -841,7 +841,7 @@ export default function CostingMaster() {
                         }
                         e.target.value = '';
                       }}
-                      className="w-full bg-background p-4 rounded-xl border border-border text-sm font-bold text-foreground/70 outline-none cursor-pointer"
+                      className="w-full bg-background p-3 sm:p-4 rounded-xl border border-border text-xs sm:text-sm font-bold text-foreground/70 outline-none cursor-pointer"
                       defaultValue=""
                     >
                       <option value="" disabled>+ Add Ingredient...</option>
@@ -856,19 +856,19 @@ export default function CostingMaster() {
             </div>
 
             {/* Business Type Selector for Pricing */}
-            <div className="bg-card shadow-sm border border-border rounded-[2rem] p-8 space-y-6">
-              <h5 className="text-sm md:text-base font-black text-gold uppercase tracking-[0.2em]">
+            <div className="bg-card shadow-sm border border-border rounded-2xl sm:rounded-[2rem] p-4 sm:p-6 md:p-8 space-y-4 sm:space-y-6">
+              <h5 className="text-xs sm:text-sm md:text-base font-black text-gold uppercase tracking-[0.15em] sm:tracking-[0.2em]">
                 Pricing Strategy Simulator
               </h5>
               <p className="text-[11px] text-foreground/60 font-medium leading-relaxed">
                 Select your business type to see suggested pricing based on industry standard margins.
               </p>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                 {['Street Food / Kiosk', 'Casual Dining', 'Fine Dining'].map(type => (
                   <button
                     key={type}
                     onClick={() => setBusinessType(type)}
-                    className={`p-4 rounded-xl border text-xs font-bold transition-all text-left ${
+                    className={`p-3.5 sm:p-4 rounded-xl border text-xs font-bold transition-all text-left ${
                       businessType === type 
                         ? 'bg-gold/10 border-gold text-gold shadow-[0_0_15px_rgba(212,175,55,0.2)]' 
                         : 'bg-black/20 border-border text-foreground/50 hover:border-foreground/30'
@@ -885,53 +885,53 @@ export default function CostingMaster() {
           </div>
 
           {/* Right Column: Financial Insights & Actual Pricing */}
-          <div className="lg:col-span-4 space-y-8 sticky top-32">
-            <div className="bg-gold-gradient p-0.5 rounded-[2.5rem] shadow-[0_30px_100px_rgba(212,175,55,0.15)]">
-              <div className="bg-card rounded-[2.4rem] p-8 space-y-10 border border-gold/20">
+          <div className="lg:col-span-4 space-y-6 sm:space-y-8 sticky top-24 lg:top-32">
+            <div className="bg-gold-gradient p-0.5 rounded-2xl sm:rounded-[2.5rem] shadow-[0_20px_50px_rgba(212,175,55,0.1)] sm:shadow-[0_30px_100px_rgba(212,175,55,0.15)]">
+              <div className="bg-card rounded-[calc(1rem-1px)] sm:rounded-[2.4rem] p-5 sm:p-8 space-y-6 sm:space-y-8 border border-gold/20">
                 
-                <div className="space-y-6">
+                <div className="space-y-5 sm:space-y-6">
                   <div className="flex justify-between items-center">
-                    <p className="text-xs font-black text-muted-foreground uppercase tracking-[0.3em]">Cost Per Plate (Raw)</p>
-                    <span className="text-2xl font-black text-foreground">₹{costPerPlate.toFixed(2)}</span>
+                    <p className="text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-[0.2em] sm:tracking-[0.3em]">Cost Per Plate (Raw)</p>
+                    <span className="text-xl sm:text-2xl font-black text-foreground">₹{costPerPlate.toFixed(2)}</span>
                   </div>
                   
-                  <div className="pt-6 border-t border-border">
-                    <p className="text-xs font-black text-gold uppercase tracking-[0.3em] mb-2 text-center">Suggested Selling Price (Rounded)</p>
-                    <h2 className="text-6xl font-black tracking-tighter text-foreground text-center">
+                  <div className="pt-4 sm:pt-6 border-t border-border">
+                    <p className="text-[10px] sm:text-xs font-black text-gold uppercase tracking-[0.2em] sm:tracking-[0.3em] mb-2 text-center">Suggested Selling Price (Rounded)</p>
+                    <h2 className="text-4xl sm:text-6xl font-black tracking-tighter text-foreground text-center">
                       ₹{suggestedPrice}
                     </h2>
                   </div>
 
-                  <div className="pt-4 border-t border-border flex justify-between gap-4">
+                  <div className="pt-3 sm:pt-4 border-t border-border flex justify-between gap-3 sm:gap-4">
                     <div className="text-center flex-1">
-                      <p className="text-[10px] font-black text-foreground/40 uppercase tracking-widest mb-1">Min Price (2.5x)</p>
-                      <span className="text-lg font-black text-green-500">₹{(costPerPlate * 2.5).toFixed(0)}</span>
+                      <p className="text-[9px] sm:text-[10px] font-black text-foreground/40 uppercase tracking-wider sm:tracking-widest mb-1">Min Price (2.5x)</p>
+                      <span className="text-base sm:text-lg font-black text-green-500">₹{(costPerPlate * 2.5).toFixed(0)}</span>
                     </div>
                     <div className="text-center flex-1 border-l border-border">
-                      <p className="text-[10px] font-black text-foreground/40 uppercase tracking-widest mb-1">Max Price (5x)</p>
-                      <span className="text-lg font-black text-red-500">₹{(costPerPlate * 5.0).toFixed(0)}</span>
+                      <p className="text-[9px] sm:text-[10px] font-black text-foreground/40 uppercase tracking-wider sm:tracking-widest mb-1">Max Price (5x)</p>
+                      <span className="text-base sm:text-lg font-black text-red-500">₹{(costPerPlate * 5.0).toFixed(0)}</span>
                     </div>
                   </div>
 
-                  <div className="space-y-4 pt-6 border-t border-border">
-                    <p className="text-xs font-black text-foreground/40 uppercase tracking-[0.3em]">Actual Dish Selling Price</p>
+                  <div className="space-y-3 sm:space-y-4 pt-4 sm:pt-6 border-t border-border">
+                    <p className="text-[10px] sm:text-xs font-black text-foreground/40 uppercase tracking-[0.2em] sm:tracking-[0.3em]">Actual Dish Selling Price</p>
                     <div className="relative">
-                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gold/40 text-2xl font-black">₹</span>
+                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gold/40 text-xl sm:text-2xl font-black">₹</span>
                       <input 
                         type="number" 
                         value={sellingPriceInput}
                         onChange={(e) => setSellingPriceInput(e.target.value === '' ? '' : Number(e.target.value))}
                         placeholder="0"
-                        className="w-full bg-card shadow-sm border-2 border-gold/30 rounded-2xl py-4 pl-10 pr-4 text-3xl font-black text-gold focus:outline-none focus:border-gold text-center"
+                        className="w-full bg-card shadow-sm border-2 border-gold/30 rounded-xl sm:rounded-2xl py-3 sm:py-4 pl-9 sm:pl-10 pr-4 text-2xl sm:text-3xl font-black text-gold focus:outline-none focus:border-gold text-center"
                       />
                     </div>
                   </div>
                 </div>
 
-                <div className="space-y-4 pt-8 border-t border-border">
+                <div className="space-y-3 sm:space-y-4 pt-6 sm:pt-8 border-t border-border">
                   <div className="flex justify-between items-center">
-                    <span className="text-[11px] font-black text-foreground/40 uppercase tracking-widest">Food Cost %</span>
-                    <span className={`text-xl font-black ${
+                    <span className="text-[10px] sm:text-[11px] font-black text-foreground/40 uppercase tracking-widest">Food Cost %</span>
+                    <span className={`text-lg sm:text-xl font-black ${
                       foodCostPercentage <= 30 ? 'text-green-500' :
                       foodCostPercentage <= 35 ? 'text-yellow-500' :
                       'text-red-500'
@@ -941,22 +941,22 @@ export default function CostingMaster() {
                   </div>
                   
                   {foodCostPercentage > 35 && (
-                    <div className="p-3 bg-red-950/20 border border-red-500/20 rounded-xl flex gap-2 text-xs text-red-400 font-bold leading-normal">
+                    <div className="p-2.5 sm:p-3 bg-red-950/20 border border-red-500/20 rounded-xl flex gap-2 text-xs text-red-400 font-bold leading-normal">
                       <AlertTriangle className="shrink-0 text-red-400" size={14} />
                       <span>Warning: High food cost! Target less than 35% for maximum profitability.</span>
                     </div>
                   )}
 
                   <div className="flex justify-between items-center">
-                    <span className="text-[11px] font-black text-muted-foreground uppercase tracking-widest">Gross Profit</span>
-                    <span className="text-xl font-black text-foreground">₹{profitMargin.toFixed(2)}</span>
+                    <span className="text-[10px] sm:text-[11px] font-black text-muted-foreground uppercase tracking-widest">Gross Profit</span>
+                    <span className="text-lg sm:text-xl font-black text-foreground">₹{profitMargin.toFixed(2)}</span>
                   </div>
                 </div>
 
                 <button 
                   onClick={handleSaveSellingPrice}
                   disabled={savingSellingPrice || sellingPriceInput === ''}
-                  className="w-full bg-gold text-black py-4 rounded-2xl font-black uppercase text-[11px] tracking-widest shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                  className="w-full bg-gold text-black py-3.5 sm:py-4 rounded-xl sm:rounded-2xl font-black uppercase text-[11px] tracking-widest shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
                 >
                   {savingSellingPrice ? (
                     <>

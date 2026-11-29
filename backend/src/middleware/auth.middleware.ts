@@ -30,8 +30,9 @@ export const authenticateToken = (req: AuthRequest, res: Response, next: NextFun
     if (verified.plan === 'Pro') verified.plan = 'Growth';
     if (verified.plan === 'Elite') verified.plan = 'Scale';
 
-    if (verified.plan !== 'None' && verified.plan !== 'Admin' && verified.subscriptionExpiryDate) {
-      if (new Date() > new Date(verified.subscriptionExpiryDate)) {
+    if (verified.plan !== 'None' && verified.plan !== 'Admin') {
+      const isExpired = !verified.subscriptionExpiryDate || new Date() > new Date(verified.subscriptionExpiryDate);
+      if (isExpired) {
         verified.plan = 'None';
         // Fire and forget DB update to downgrade user, preserving the date
         User.findByIdAndUpdate(verified.userId, { subscriptionPlan: 'None' }).catch(console.error);

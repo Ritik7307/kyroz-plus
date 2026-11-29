@@ -19,10 +19,15 @@ const PLAN_LIMITS = {
 
 export const signup = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { email, password, name, phone, shopName, shopAddress, gstNumber } = req.body;
+    const { email, password, name, phone, shopName, shopAddress, gstNumber, isAgeConsent18Plus } = req.body;
 
     if (!email || !password) {
       res.status(400).json({ error: 'Email and password are required' });
+      return;
+    }
+
+    if (!isAgeConsent18Plus) {
+      res.status(400).json({ error: 'You must confirm that you are 18 years of age or older to register as per the Digital Personal Data Protection (DPDP) Act.' });
       return;
     }
 
@@ -42,6 +47,7 @@ export const signup = async (req: Request, res: Response): Promise<void> => {
       shopName,
       shopAddress,
       gstNumber,
+      isAgeConsent18Plus: true,
       role: 'user', // Default role for signups
       subscriptionPlan: 'None'
     });
@@ -102,11 +108,11 @@ export const login = async (req: Request, res: Response): Promise<void> => {
     }
 
     // Check subscription expiry
-    if (user.subscriptionPlan !== 'None' && user.subscriptionPlan !== 'Admin' && user.subscriptionExpiryDate) {
-      if (new Date() > new Date(user.subscriptionExpiryDate)) {
+    if (user.subscriptionPlan !== 'None' && user.subscriptionPlan !== 'Admin') {
+      const isExpired = !user.subscriptionExpiryDate || new Date() > new Date(user.subscriptionExpiryDate);
+      if (isExpired) {
         console.log(`[AUTH] Subscription expired for ${user.email}. Downgrading to None.`);
         user.subscriptionPlan = 'None';
-        // We preserve subscriptionExpiryDate so we can send expired reminders later
         await user.save();
       }
     }
@@ -116,43 +122,8 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       syncMasterSopsForUser(user._id as any).catch(err => console.error('BG Sync failed:', err));
     }, 2000);
 
-    // ----------------------------------------------------
-    // SESSION MANAGEMENT & DEVICE LIMIT LOGIC
-    // ----------------------------------------------------
-    const parser = new UAParser(req.headers['user-agent']);
-    const browser = parser.getBrowser();
-    const os = parser.getOS();
-    const deviceInfo = `${browser.name || 'Unknown Browser'} on ${os.name || 'Unknown OS'}`;
-    const ipAddress = req.ip || req.socket?.remoteAddress || 'Unknown IP';
-
-    const newSession = new Session({
-      userId: user._id,
-      deviceInfo,
-      ipAddress,
-      lastActive: new Date()
-    });
-    await newSession.save();
-
-    // Clean up old sessions in the background
-    setTimeout(async () => {
-      try {
-        const activeSessions = await Session.find({ userId: user._id }).sort({ lastActive: 1 });
-        const limit = PLAN_LIMITS[user.subscriptionPlan as keyof typeof PLAN_LIMITS] || 1;
-
-        if (activeSessions.length > limit) {
-          const excessCount = activeSessions.length - limit;
-          const sessionsToDelete = activeSessions.slice(0, excessCount).map(s => s._id);
-          await Session.deleteMany({ _id: { $in: sessionsToDelete } });
-          console.log(`Removed ${excessCount} old session(s) for user ${user.email} due to device limits.`);
-        }
-      } catch (err) {
-        console.error('BG Session Cleanup failed:', err);
-      }
-    }, 1000);
-    // ----------------------------------------------------
-
     const token = jwt.sign(
-      { userId: user._id, role: user.role, plan: user.subscriptionPlan, sessionId: newSession._id, subscriptionExpiryDate: user.subscriptionExpiryDate },
+      { userId: user._id, role: user.role, plan: user.subscriptionPlan, subscriptionExpiryDate: user.subscriptionExpiryDate },
       JWT_SECRET,
       { expiresIn: '7d' }
     );
@@ -161,6 +132,38 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       message: 'Login successful',
       token,
       user: { id: user._id, email: user.email, name: user.name, role: user.role, plan: user.subscriptionPlan, shopName: user.shopName, permissions: user.permissions || [], subscriptionExpiryDate: user.subscriptionExpiryDate }
+    });
+
+    // --- Background tasks after response is sent ---
+    // Session management (non-blocking)
+    setImmediate(async () => {
+      try {
+        const parser = new UAParser(req.headers['user-agent']);
+        const browser = parser.getBrowser();
+        const os = parser.getOS();
+        const deviceInfo = `${browser.name || 'Unknown Browser'} on ${os.name || 'Unknown OS'}`;
+        const ipAddress = req.ip || req.socket?.remoteAddress || 'Unknown IP';
+
+        const newSession = new Session({
+          userId: user._id,
+          deviceInfo,
+          ipAddress,
+          lastActive: new Date()
+        });
+        await newSession.save();
+
+        // Clean up excess sessions
+        const activeSessions = await Session.find({ userId: user._id }).sort({ lastActive: 1 });
+        const limit = PLAN_LIMITS[user.subscriptionPlan as keyof typeof PLAN_LIMITS] || 1;
+        if (activeSessions.length > limit) {
+          const excessCount = activeSessions.length - limit;
+          const sessionsToDelete = activeSessions.slice(0, excessCount).map(s => s._id);
+          await Session.deleteMany({ _id: { $in: sessionsToDelete } });
+          console.log(`Removed ${excessCount} old session(s) for user ${user.email} due to device limits.`);
+        }
+      } catch (err) {
+        console.error('BG Session Management failed:', err);
+      }
     });
   } catch (error: any) {
     console.error('❌ [AUTH] Login Error:', error);
@@ -196,6 +199,15 @@ export const getProfile = async (req: AuthRequest, res: Response): Promise<void>
     if (!user) {
       res.status(404).json({ error: 'User not found' });
       return;
+    }
+
+    // Auto-downgrade expired plans on profile fetch so UI immediately pauses
+    if (user.subscriptionPlan !== 'None' && user.subscriptionPlan !== 'Admin') {
+      const isExpired = !user.subscriptionExpiryDate || new Date() > new Date(user.subscriptionExpiryDate);
+      if (isExpired) {
+        user.subscriptionPlan = 'None';
+        await user.save();
+      }
     }
 
     res.status(200).json(user);

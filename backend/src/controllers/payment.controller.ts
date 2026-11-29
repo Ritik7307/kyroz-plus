@@ -5,8 +5,10 @@ import jwt from 'jsonwebtoken';
 import { AuthRequest } from '../middleware/auth.middleware';
 import User from '../models/User';
 import PurchaseReminder from '../models/PurchaseReminder';
-
+import Subscription from '../models/Subscription';
+import Notification from '../models/Notification';
 import GlobalSetting from '../models/GlobalSetting';
+import { sendWhatsAppMessage } from './whatsappWebhook.controller';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'kyroz_super_secret_key_123';
 
@@ -113,14 +115,64 @@ export const verifyPayment = async (req: AuthRequest, res: Response): Promise<vo
 
     user.subscriptionPlan = plan;
     const now = new Date();
+    const startDate = now;
+    let newExpiryDate: Date;
+
     if (user.subscriptionExpiryDate && new Date(user.subscriptionExpiryDate) > now) {
-      user.subscriptionExpiryDate = new Date(new Date(user.subscriptionExpiryDate).getTime() + 30 * 24 * 60 * 60 * 1000);
+      newExpiryDate = new Date(new Date(user.subscriptionExpiryDate).getTime() + 30 * 24 * 60 * 60 * 1000);
     } else {
-      user.subscriptionExpiryDate = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+      newExpiryDate = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
     }
+
+    user.subscriptionExpiryDate = newExpiryDate;
     await user.save();
 
-    // Cancel any pending purchase reminders since the user has now purchased
+    // 1. Audit / History: Record this subscription payment
+    try {
+      await Subscription.create({
+        userId: user._id,
+        razorpaySubscriptionId: razorpay_payment_id || razorpay_order_id,
+        plan,
+        status: 'active',
+        startDate,
+        endDate: newExpiryDate
+      });
+    } catch (subErr) {
+      console.error('Error logging subscription history:', subErr);
+    }
+
+    // 2. In-App Notification
+    const expiryFormatted = newExpiryDate.toLocaleDateString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    });
+    const confirmationMsg = `Your ${plan} Plan has been activated successfully! Valid until ${expiryFormatted}. All features are unlocked.`;
+
+    try {
+      await Notification.create({
+        userId: user._id,
+        title: 'Subscription Activated! 🎉',
+        message: confirmationMsg,
+        type: 'success',
+        category: 'subscription'
+      });
+    } catch (notifErr) {
+      console.error('Error creating in-app notification:', notifErr);
+    }
+
+    // 3. WhatsApp Confirmation Message to User
+    if (user.phone) {
+      try {
+        const waText = `Dear ${user.shopName || user.name || 'Restaurant Owner'},\n\n🎉 Thank you for upgrading to the KYROZ+ *${plan} Plan*!\n\nYour subscription is now ACTIVE and valid until *${expiryFormatted}*.\n\nEnjoy complete access to your operational SOPs, AI Kitchen Consultant, Costing Masters, and POS tools.\n\nNeed assistance? Reply to this message or visit your dashboard at https://kyrozplus.com/dashboard\n\n— The KYROZ+ Team`;
+        await sendWhatsAppMessage(user.phone, waText);
+        console.log(`[PAYMENT] WhatsApp confirmation sent to ${user.phone}`);
+      } catch (waErr) {
+        console.error('[PAYMENT] Error sending WhatsApp purchase confirmation:', waErr);
+      }
+    }
+
+    // 4. Cancel any pending sales/purchase reminders
     if (user.phone) {
       try {
         await PurchaseReminder.updateMany(
@@ -132,7 +184,7 @@ export const verifyPayment = async (req: AuthRequest, res: Response): Promise<vo
       }
     }
 
-    // Generate a new token with the upgraded plan
+    // Generate a new JWT token with the upgraded plan
     const token = jwt.sign(
       { userId: user._id, role: user.role, plan: user.subscriptionPlan, sessionId: req.user?.sessionId, subscriptionExpiryDate: user.subscriptionExpiryDate }, 
       JWT_SECRET, 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { API_URL } from '@/lib/api';
@@ -11,14 +11,30 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isWakingServer, setIsWakingServer] = useState(false);
+
+  // Pre-warm backend and prefetch destination routes on mount
+  useEffect(() => {
+    router.prefetch('/dashboard');
+    router.prefetch('/admin/dashboard');
+
+    // Ping server in background to eliminate Render free tier cold-start latency
+    fetch(`${API_URL}/api/auth/login`, { method: 'OPTIONS' }).catch(() => {});
+  }, [router]);
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError('');
     setIsLoading(true);
+    setIsWakingServer(false);
+
+    // If request takes longer than 3.5s (e.g. Render spin-up), inform user transparently
+    const coldStartTimer = setTimeout(() => {
+      setIsWakingServer(true);
+    }, 3500);
 
     const formData = new FormData(e.currentTarget);
-    const email = formData.get('email') as string;
+    const email = (formData.get('email') as string || '').trim();
     const password = formData.get('password') as string;
 
     try {
@@ -27,6 +43,9 @@ export default function LoginPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
+
+      clearTimeout(coldStartTimer);
+      setIsWakingServer(false);
 
       const data = await res.json();
 
@@ -38,13 +57,14 @@ export default function LoginPage() {
       localStorage.setItem('user', JSON.stringify(data.user));
 
       if (data.user.role === 'admin') {
-        router.push('/admin/dashboard');
+        router.replace('/admin/dashboard');
       } else {
-        router.push('/dashboard');
+        router.replace('/dashboard');
       }
     } catch (err: any) {
-      setError(err.message);
-    } finally {
+      clearTimeout(coldStartTimer);
+      setIsWakingServer(false);
+      setError(err.message || 'Login failed. Please check your connection.');
       setIsLoading(false);
     }
   };
@@ -67,6 +87,12 @@ export default function LoginPage() {
         {error && (
           <div className="mb-6 p-3 bg-red-900/30 border border-red-500/50 rounded-lg text-red-400 text-sm text-center">
             {error}
+          </div>
+        )}
+
+        {isWakingServer && (
+          <div className="mb-6 p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg text-amber-300 text-xs text-center animate-pulse">
+            Connecting to secure server...
           </div>
         )}
 
@@ -110,14 +136,21 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-[#d4af37] hover:bg-[#c5a028] disabled:opacity-50 disabled:cursor-not-allowed text-black font-semibold py-3 rounded-lg transition-colors"
+            className="w-full bg-[#d4af37] hover:bg-[#c5a028] disabled:opacity-50 disabled:cursor-not-allowed text-black font-semibold py-3 rounded-lg transition-colors flex items-center justify-center gap-2"
           >
-            {isLoading ? 'Logging in...' : 'Log In'}
+            {isLoading ? (
+              <>
+                <div className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin"></div>
+                <span>{isWakingServer ? 'Connecting...' : 'Logging in...'}</span>
+              </>
+            ) : (
+              'Log In'
+            )}
           </button>
         </form>
 
         <p className="mt-6 text-center text-gray-400 text-sm">
-          Don't have an account?{' '}
+          Don&apos;t have an account?{' '}
           <Link href="/signup" className="text-[#d4af37] hover:underline">
             Sign up here
           </Link>
