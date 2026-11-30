@@ -8,8 +8,8 @@ import { IndianRupee, Save, ArrowLeft } from 'lucide-react';
 export default function AdminPricingPage() {
   const router = useRouter();
   const [pricing, setPricing] = useState({
-    starter: { price: 999, discount: 0 },
-    growth: { price: 2999, discount: 0 },
+    starter: { price: 2499, discount: 0 },
+    growth: { price: 4999, discount: 0 },
     scale: { price: 9999, discount: 0 }
   });
   const [loading, setLoading] = useState(true);

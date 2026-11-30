@@ -110,8 +110,8 @@ router.get('/settings/:key', async (req: Response | any, res: Response) => {
 
     if (req.params.key === 'pricing' && setting.value) {
       const val = setting.value as any;
-      const starter = val.starter || val.basic || { price: 4999, discount: 50 };
-      const growth = val.growth || val.pro || { price: 9999, discount: 50 };
+      const starter = val.starter || val.basic || { price: 2499, discount: 0 };
+      const growth = val.growth || val.pro || { price: 4999, discount: 0 };
       const scale = val.scale || val.elite || { price: 19999, discount: 50 };
 
       // Return unified response accessible via both naming conventions
