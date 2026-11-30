@@ -100,7 +100,7 @@ export default function MembershipPage() {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '', // Frontend needs the public key
         amount: orderData.order.amount,
         currency: "INR",
-        name: "KYROZ",
+        name: "KYROZ-PLUS",
         description: `Upgrade to ${plan} Plan`,
         image: "https://your-logo-url.com/logo.png", // Optional
         order_id: orderData.order.id,
@@ -179,7 +179,7 @@ export default function MembershipPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-12 max-w-5xl mx-auto">
         {/* Starter Plan */}
         <div className="bg-card border border-border rounded-3xl p-8 hover:border-[#444] transition flex flex-col">
-          <h3 className="text-xl font-bold text-foreground mb-2 uppercase tracking-widest">KYROZ Starter</h3>
+          <h3 className="text-xl font-bold text-foreground mb-2 uppercase tracking-widest">KYROZ-PLUS Starter</h3>
           <div className="flex flex-col mb-6">
             {pricing.starter.price > getFinalPrice(pricing.starter) ? (
               <span className="text-xl font-bold text-foreground/40 line-through">₹{pricing.starter.price}</span>
@@ -229,7 +229,7 @@ export default function MembershipPage() {
           <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#d4af37] text-black text-xs font-bold px-4 py-1 rounded-full uppercase tracking-wider shadow-md">
             Recommended
           </div>
-          <h3 className="text-xl font-bold text-[#d4af37] mb-2 uppercase tracking-widest">KYROZ Premium</h3>
+          <h3 className="text-xl font-bold text-[#d4af37] mb-2 uppercase tracking-widest">KYROZ-PLUS Premium</h3>
           <div className="flex flex-col mb-6">
             {pricing.growth.price > getFinalPrice(pricing.growth) ? (
               <span className="text-xl font-bold text-foreground/40 line-through">₹{pricing.growth.price}</span>
@@ -255,7 +255,7 @@ export default function MembershipPage() {
               <li className="flex items-start gap-3 text-sm text-foreground font-medium">
                 <span className="text-[#d4af37]">✓</span> Everything in Starter
               </li>
-              {['Full SOP Library', 'KYROZ+ Base Access', 'Costing Master', 'Inventory Management', 'KYROZ KOSA (AI Assistance)', 'Menu Engineering', 'Priority Support'].map(feature => (
+              {['Full SOP Library', 'KYROZ-PLUS+ Base Access', 'Costing Master', 'Inventory Management', 'KYROZ-PLUS KOSA (AI Assistance)', 'Menu Engineering', 'Priority Support'].map(feature => (
                 <li key={feature} className="flex items-start gap-3 text-sm text-foreground/70">
                   <span className="text-[#d4af37]">✓</span> {feature}
                 </li>
@@ -278,7 +278,7 @@ export default function MembershipPage() {
 
         {/* Scale Plan */}
         <div className="bg-card border border-border rounded-3xl p-8 hover:border-[#444] transition flex flex-col relative overflow-hidden">
-          <h3 className="text-xl font-bold text-foreground mb-2 uppercase tracking-widest">KYROZ Scale</h3>
+          <h3 className="text-xl font-bold text-foreground mb-2 uppercase tracking-widest">KYROZ-PLUS Scale</h3>
           <div className="flex flex-col mb-6">
             {pricing.scale.price > getFinalPrice(pricing.scale) ? (
               <span className="text-xl font-bold text-foreground/40 line-through">₹{pricing.scale.price}</span>

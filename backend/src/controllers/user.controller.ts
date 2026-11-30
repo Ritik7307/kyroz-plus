@@ -77,7 +77,10 @@ export const addStaff = async (req: AuthRequest, res: Response): Promise<void> =
     });
 
     await newStaff.save();
-    res.status(201).json({ message: 'Staff added successfully', staff: newStaff });
+    const staffResponse = newStaff.toObject();
+    delete staffResponse.password;
+    delete staffResponse.otpHash;
+    res.status(201).json({ message: 'Staff added successfully', staff: staffResponse });
   } catch (error) {
     res.status(500).json({ error: 'Failed to add staff' });
   }
@@ -175,7 +178,10 @@ export const createLocation = async (req: AuthRequest, res: Response): Promise<v
     });
 
     await newLocation.save();
-    res.status(201).json({ message: 'Location created successfully', location: newLocation });
+    const locationResponse = newLocation.toObject();
+    delete locationResponse.password;
+    delete locationResponse.otpHash;
+    res.status(201).json({ message: 'Location created successfully', location: locationResponse });
   } catch (error) {
     res.status(500).json({ error: 'Failed to create location' });
   }

@@ -26,6 +26,7 @@ export interface IUser extends Document {
     phoneNumberId?: string;
     accessToken?: string;
   };
+  premiumPasswordHash?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -56,7 +57,8 @@ const UserSchema: Schema = new Schema(
       wabaId: { type: String },
       phoneNumberId: { type: String },
       accessToken: { type: String },
-    }
+    },
+    premiumPasswordHash: { type: String }
   },
   { timestamps: true }
 );

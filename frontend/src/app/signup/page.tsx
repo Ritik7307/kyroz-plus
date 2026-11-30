@@ -19,6 +19,7 @@ export default function SignupPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isAgeConsent18Plus, setIsAgeConsent18Plus] = useState(false);
+  const [agreeTerms, setAgreeTerms] = useState(false);
   
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -30,6 +31,13 @@ export default function SignupPage() {
 
     if (!isAgeConsent18Plus) {
       setError('You must confirm that you are 18 years of age or older in accordance with the DPDP Act.');
+      setIsLoading(false);
+      return;
+    }
+
+    if (!agreeTerms) {
+      setError('You must read and agree to the Terms & Conditions and Privacy Policy to create an account.');
+      setIsLoading(false);
       return;
     }
 
@@ -60,11 +68,11 @@ export default function SignupPage() {
       <div className="max-w-md w-full bg-[#111111] border border-[#333333] rounded-2xl shadow-xl p-8">
         <div className="text-center mb-8 flex flex-col items-center">
           <Link href="/" className="inline-block mb-6 text-[#d4af37] text-4xl font-black tracking-tighter hover:opacity-80 transition">
-            KYROZ+
+            KYROZ-PLUS+
           </Link>
           <h2 className="text-3xl font-bold text-white mb-2">Create Account</h2>
           <p className="text-gray-400">
-            Enter your details to join KYROZ+
+            Enter your details to join KYROZ-PLUS+
           </p>
         </div>
 
@@ -166,8 +174,29 @@ export default function SignupPage() {
             </div>
           </div>
 
-          {/* DPDP Act 18+ Age Consent Verification */}
-          <div className="pt-2">
+          {/* Legal Compliance & Privacy Checkboxes */}
+          <div className="space-y-3 pt-2">
+            <label className="flex items-start gap-3 cursor-pointer group select-none">
+              <input
+                type="checkbox"
+                checked={agreeTerms}
+                onChange={(e) => setAgreeTerms(e.target.checked)}
+                className="mt-1 h-4 w-4 rounded border-gray-600 text-[#d4af37] focus:ring-[#d4af37] focus:ring-offset-black bg-black accent-[#d4af37] cursor-pointer shrink-0"
+                required
+              />
+              <span className="text-xs text-gray-300 leading-relaxed group-hover:text-white transition-colors">
+                I have read and agree to the{' '}
+                <Link href="/terms-of-service" target="_blank" className="text-[#d4af37] underline font-semibold hover:text-[#f3cc52]">
+                  Terms & Conditions
+                </Link>{' '}
+                and{' '}
+                <Link href="/privacy-policy" target="_blank" className="text-[#d4af37] underline font-semibold hover:text-[#f3cc52]">
+                  Privacy Policy
+                </Link>
+                .
+              </span>
+            </label>
+
             <label className="flex items-start gap-3 cursor-pointer group select-none">
               <input
                 type="checkbox"
@@ -177,10 +206,7 @@ export default function SignupPage() {
                 required
               />
               <span className="text-xs text-gray-400 leading-relaxed group-hover:text-gray-300 transition-colors">
-                I confirm that I am <strong className="text-white font-semibold">18 years of age or older</strong> and agree to the collection and processing of my business data in compliance with the <strong className="text-[#d4af37] font-semibold">Digital Personal Data Protection (DPDP) Act</strong> and{' '}
-                <Link href="/privacy-policy" className="text-[#d4af37] underline hover:text-[#f3cc52]">
-                  Privacy Policy
-                </Link>.
+                I confirm that I am <strong className="text-white font-semibold">18 years of age or older</strong> and consent to secure business data processing under the <strong className="text-[#d4af37] font-semibold">DPDP Act (Digital Personal Data Protection Act)</strong> with zero third-party data leakage guarantee.
               </span>
             </label>
           </div>

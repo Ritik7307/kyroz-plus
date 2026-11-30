@@ -87,19 +87,19 @@ const cleanSpeechText = (text: string, forceLang?: 'en' | 'hi' | 'auto' | string
   // 2. Remove all emojis and pictographs completely (so TTS does not read symbol names)
   s = s.replace(/[\u{1F300}-\u{1F9FF}\u{1FA00}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{FE00}-\u{FE0F}\u{200D}\u{200C}\u{20E3}\u{E0020}-\u{E007F}]/gu, '');
 
-  // 3. Fix Brand Name pronunciation (KYROZ / KYROZ+ / KOSA)
-  // Prevents TTS from spelling letter-by-letter (K-Y-R-O-Z) and reads as the word "Kyroz" / "कैरोज़"
+  // 3. Fix Brand Name pronunciation (KYROZ-PLUS / KYROZ-PLUS+ / KOSA)
+  // Prevents TTS from spelling letter-by-letter (K-Y-R-O-Z) and reads as the word "KYROZ-PLUS" / "कैरोज़"
   if (isHindi && isDevanagari) {
     s = s
-      .replace(/\bKYROZ\s*\+/gi, 'कैरोज़ प्लस')
-      .replace(/\bKYROZ\s+PLUS\b/gi, 'कैरोज़ प्लस')
-      .replace(/\bKYROZ\b/gi, 'कैरोज़')
+      .replace(/\bKYROZ-PLUS\s*\+/gi, 'कैरोज़ प्लस')
+      .replace(/\bKYROZ-PLUS\s+PLUS\b/gi, 'कैरोज़ प्लस')
+      .replace(/\bKYROZ-PLUS\b/gi, 'कैरोज़')
       .replace(/\bKOSA\b/gi, 'कोसा');
   } else {
     s = s
-      .replace(/\bKYROZ\s*\+/gi, 'Kyroz Plus')
-      .replace(/\bKYROZ\s+PLUS\b/gi, 'Kyroz Plus')
-      .replace(/\bKYROZ\b/gi, 'Kyroz')
+      .replace(/\bKYROZ-PLUS\s*\+/gi, 'KYROZ-PLUS Plus')
+      .replace(/\bKYROZ-PLUS\s+PLUS\b/gi, 'KYROZ-PLUS Plus')
+      .replace(/\bKYROZ-PLUS\b/gi, 'KYROZ-PLUS')
       .replace(/\bKOSA\b/gi, 'Kosa');
   }
 
@@ -126,9 +126,18 @@ const cleanSpeechText = (text: string, forceLang?: 'en' | 'hi' | 'auto' | string
   s = s.replace(/(\d+)\s*°\s*F\b/gi, isHindi ? (isDevanagari ? '$1 डिग्री फ़ारेनहाइट' : '$1 degree Fahrenheit') : '$1 degrees Fahrenheit');
   s = s.replace(/(\d+)\s*°\b/g, isHindi ? (isDevanagari ? '$1 डिग्री' : '$1 degree') : '$1 degrees');
 
-  // 6. Fix currencies
-  s = s.replace(/(?:₹|Rs\.?)\s*(\d+(?:\.\d+)?)/gi, isHindi ? (isDevanagari ? '$1 रुपये' : '$1 rupees') : '$1 rupees');
-  s = s.replace(/\$\s*(\d+(?:\.\d+)?)/g, isHindi ? (isDevanagari ? '$1 डॉलर' : '$1 dollars') : '$1 dollars');
+  // 6. Fix currencies (Ensure natural money pronunciation e.g. 988 rupees, not 9 rupees 88)
+  // Remove commas inside numbers first so TTS doesn't stumble: 1,500 -> 1500
+  s = s.replace(/(\d+),(\d{3})/g, (_m, g1, g2) => `${g1}${g2}`);
+  // Clean decimal .00 first: ₹988.00 -> 988 rupees
+  s = s.replace(/(?:₹|Rs\.?|INR)\s*(\d+)\.00(?!\d)/gi, (_m, p) => isHindi ? (isDevanagari ? `${p} रुपये` : `${p} rupees`) : `${p} rupees`);
+  s = s.replace(/(\d+)\.00\s*(?:₹|Rs\.?|INR|rupees?|रुपये)/gi, (_m, p) => isHindi ? (isDevanagari ? `${p} रुपये` : `${p} rupees`) : `${p} rupees`);
+  // Handle decimal paise: ₹988.50 -> 988 rupees 50 paise
+  s = s.replace(/(?:₹|Rs\.?|INR)\s*(\d+)\.(\d{1,2})(?!\d)/gi, (_m, r, p) => isHindi ? (isDevanagari ? `${r} रुपये ${p} पैसे` : `${r} rupees ${p} paise`) : `${r} rupees ${p} paise`);
+  // Whole rupee amounts: ₹988 -> 988 rupees
+  s = s.replace(/(?:₹|Rs\.?|INR)\s*(\d+)\b/gi, (_m, p) => isHindi ? (isDevanagari ? `${p} रुपये` : `${p} rupees`) : `${p} rupees`);
+  s = s.replace(/(\d+)\s*(?:₹|Rs\.?|INR)\b/gi, (_m, p) => isHindi ? (isDevanagari ? `${p} रुपये` : `${p} rupees`) : `${p} rupees`);
+  s = s.replace(/\$\s*(\d+(?:\.\d+)?)/g, (_m, p) => isHindi ? (isDevanagari ? `${p} डॉलर` : `${p} dollars`) : `${p} dollars`);
 
   // 7. Fix ampersand (&)
   s = s.replace(/&/g, isHindi ? (isDevanagari ? ' और ' : ' aur ') : ' and ');
@@ -220,7 +229,7 @@ export default function AiDashboard() {
   const [messages, setMessages] = useState<Message[]>([
     { 
       role: 'kosa', 
-      content: 'Welcome to KYROZ+ Chef AI.\n\nYour AI Recipe, SOP & Kitchen Troubleshooting Expert.\n\nHow can I help you?',
+      content: 'Welcome to KYROZ-PLUS+ Chef AI.\n\nYour AI Recipe, SOP & Kitchen Troubleshooting Expert.\n\nHow can I help you?',
       timestamp: new Date()
     }
   ]);

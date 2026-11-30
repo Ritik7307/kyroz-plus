@@ -374,7 +374,7 @@ export default function KitchenOrderQueue() {
 
           <div className="border-t border-dashed border-black pt-1 mt-1 text-center text-[9px]">
             <p className="uppercase tracking-[0.2em] leading-tight">SOP & Prep Checklist Printed</p>
-            <p className="uppercase tracking-[0.3em] font-black mt-0.5 text-[7px] leading-none">Powered by KYROZ+</p>
+            <p className="uppercase tracking-[0.3em] font-black mt-0.5 text-[7px] leading-none">Powered by KYROZ-PLUS+</p>
           </div>
         </div>
       )}

@@ -91,7 +91,7 @@ export default function AdminSettingsPage() {
           System Config
         </div>
         <h1 className="text-4xl font-black tracking-tighter">GLOBAL <span className="text-gold">SETTINGS</span></h1>
-        <p className="text-foreground/40 text-sm mt-2 font-medium">Fine-tune the KYROZ neural network and platform-wide configurations.</p>
+        <p className="text-foreground/40 text-sm mt-2 font-medium">Fine-tune the KYROZ-PLUS neural network and platform-wide configurations.</p>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
@@ -136,7 +136,7 @@ export default function AdminSettingsPage() {
                     return (
                       <div key={planKey} className="bg-foreground/5 border border-foreground/10 rounded-2xl p-6">
                         <h4 className="text-lg font-black text-foreground uppercase tracking-widest mb-4">
-                          {planKey === 'basic' ? 'Kyroz Starter' : planKey === 'pro' ? 'Kyroz Premium' : 'Kyroz Scale'}
+                          {planKey === 'basic' ? 'KYROZ-PLUS Starter' : planKey === 'pro' ? 'KYROZ-PLUS Premium' : 'KYROZ-PLUS Scale'}
                         </h4>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                           <div className="space-y-3">

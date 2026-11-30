@@ -11,7 +11,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   compress: true,
   poweredByHeader: false,
-  output: 'standalone',
+  outputFileTracingRoot: '.',
+
   // Removed turbopack root: '..' to prevent watching the entire project directory
   // which was causing slow compilation and infinite loops.
   // Next.js will now only watch the frontend directory.

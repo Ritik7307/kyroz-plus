@@ -553,10 +553,10 @@ export default function WhatsAppInboxPage() {
                   </div>
 
                   {/* Document Header Attachment indicator */}
-                  {(selectedTemplate.headerFormat === 'DOCUMENT' || selectedTemplate.name === 'kyroz_plus_intro') && (
+                  {(selectedTemplate.headerFormat === 'DOCUMENT' || selectedTemplate.name === 'KYROZ-PLUS_plus_intro') && (
                     <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-gold/10 border border-gold/25 text-gold text-xs">
                       <FileText size={15} className="flex-shrink-0" />
-                      <span className="font-bold">Header Attachment: KYROZ Brochure (PDF) automatically attached</span>
+                      <span className="font-bold">Header Attachment: KYROZ-PLUS Brochure (PDF) automatically attached</span>
                     </div>
                   )}
 

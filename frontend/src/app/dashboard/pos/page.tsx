@@ -92,13 +92,13 @@ const INITIAL_TABLES = [
 
 const getDevicePrefix = () => {
   if (typeof window === 'undefined') return '';
-  let prefix = localStorage.getItem('kyroz_device_prefix');
+  let prefix = localStorage.getItem('KYROZ-PLUS_device_prefix');
   if (!prefix) {
     prefix = String.fromCharCode(
       65 + Math.floor(Math.random() * 26),
       65 + Math.floor(Math.random() * 26)
     );
-    localStorage.setItem('kyroz_device_prefix', prefix);
+    localStorage.setItem('KYROZ-PLUS_device_prefix', prefix);
   }
   return prefix;
 };
@@ -111,16 +111,16 @@ const generateKotSequence = () => {
   const currentIST = new Date(now.getTime() + istOffset);
   const today = currentIST.toISOString().split('T')[0];
   
-  const lastDate = localStorage.getItem('kyroz_kot_seq_date_v2');
-  let seq = parseInt(localStorage.getItem('kyroz_kot_seq_v2') || '0', 10);
+  const lastDate = localStorage.getItem('KYROZ-PLUS_kot_seq_date_v2');
+  let seq = parseInt(localStorage.getItem('KYROZ-PLUS_kot_seq_v2') || '0', 10);
   
   if (lastDate !== today) {
     seq = 0;
-    localStorage.setItem('kyroz_kot_seq_date_v2', today);
+    localStorage.setItem('KYROZ-PLUS_kot_seq_date_v2', today);
   }
   
   seq += 1;
-  localStorage.setItem('kyroz_kot_seq_v2', seq.toString());
+  localStorage.setItem('KYROZ-PLUS_kot_seq_v2', seq.toString());
   return `${prefix}-${seq}`;
 };
 
@@ -132,16 +132,16 @@ const generateBillSequence = () => {
   const currentIST = new Date(now.getTime() + istOffset);
   const today = currentIST.toISOString().split('T')[0];
   
-  const lastDate = localStorage.getItem('kyroz_seq_date_v2');
-  let seq = parseInt(localStorage.getItem('kyroz_bill_seq_v2') || '0', 10);
+  const lastDate = localStorage.getItem('KYROZ-PLUS_seq_date_v2');
+  let seq = parseInt(localStorage.getItem('KYROZ-PLUS_bill_seq_v2') || '0', 10);
   
   if (lastDate !== today) {
     seq = 0;
-    localStorage.setItem('kyroz_seq_date_v2', today);
+    localStorage.setItem('KYROZ-PLUS_seq_date_v2', today);
   }
   
   seq += 1;
-  localStorage.setItem('kyroz_bill_seq_v2', seq.toString());
+  localStorage.setItem('KYROZ-PLUS_bill_seq_v2', seq.toString());
   return `${prefix}-${seq}`;
 };
 
@@ -194,7 +194,7 @@ export default function POSTerminal() {
   const [isSavingDish, setIsSavingDish] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [userQrCode, setUserQrCode] = useState<string | null>(null);
-  const [userShopName, setUserShopName] = useState<string>('KYROZ POS');
+  const [userShopName, setUserShopName] = useState<string>('KYROZ-PLUS POS');
   const [userGstRate, setUserGstRate] = useState<number>(5);
   const [showQrModal, setShowQrModal] = useState(false);
   const [showShareMenuModal, setShowShareMenuModal] = useState(false);
@@ -1280,7 +1280,7 @@ export default function POSTerminal() {
   
     const activeBillNo = (typeof billNumberToUse === 'string' && billNumberToUse) ? billNumberToUse : activeData.printedBillNo;
     
-    const message = `Thank you ${activeData.customerName || 'Customer'},\n\nHere are your bill details:\n\n*Bill No:* #${activeBillNo || 'N/A'}\n\n*ORDER DETAILS:*\n${itemsList}\n\n*Subtotal: Rs.${activeData.total}*\n${activeData.discountAmount > 0 ? `*Discount: ${activeData.discountType === 'flat' ? `Rs.${activeData.parsedDiscount}` : `${activeData.parsedDiscount}%`} (Rs.${Math.round(activeData.discountAmount)})*\n` : ''}${activeData.applyGst ? `*GST (${activeData.userGstRate}%): Rs.${activeData.gstAmount.toFixed(2)}*\n` : ''}${activeData.parsedAdditionalCharge > 0 ? `*Additional Charge: Rs.${activeData.parsedAdditionalCharge}*\n` : ''}*Grand Total: Rs.${activeData.grandTotal}*\n\nThank you for visiting!\n\n_Sent via KYROZ+_`;
+    const message = `Thank you ${activeData.customerName || 'Customer'},\n\nHere are your bill details:\n\n*Bill No:* #${activeBillNo || 'N/A'}\n\n*ORDER DETAILS:*\n${itemsList}\n\n*Subtotal: Rs.${activeData.total}*\n${activeData.discountAmount > 0 ? `*Discount: ${activeData.discountType === 'flat' ? `Rs.${activeData.parsedDiscount}` : `${activeData.parsedDiscount}%`} (Rs.${Math.round(activeData.discountAmount)})*\n` : ''}${activeData.applyGst ? `*GST (${activeData.userGstRate}%): Rs.${activeData.gstAmount.toFixed(2)}*\n` : ''}${activeData.parsedAdditionalCharge > 0 ? `*Additional Charge: Rs.${activeData.parsedAdditionalCharge}*\n` : ''}*Grand Total: Rs.${activeData.grandTotal}*\n\nThank you for visiting!\n\n_Sent via KYROZ-PLUS+_`;
     
     const encodedMessage = encodeURIComponent(message);
     const formattedPhone = activeData.customerPhone.startsWith('+') ? activeData.customerPhone.substring(1) : (activeData.customerPhone.length === 10 ? `91${activeData.customerPhone}` : activeData.customerPhone);
@@ -1795,7 +1795,7 @@ export default function POSTerminal() {
 
             <div className="border-t border-dashed border-black pt-1.5 mt-2 text-center text-[9px]">
               <p className="uppercase tracking-[0.2em]">SOP & Prep Checklist Printed</p>
-              <p className="uppercase tracking-[0.3em] font-black mt-0.5 text-[7px]">Powered by KYROZPLUS</p>
+              <p className="uppercase tracking-[0.3em] font-black mt-0.5 text-[7px]">Powered by KYROZ-PLUSPLUS</p>
             </div>
           </div>
         ) : (
@@ -1900,7 +1900,7 @@ export default function POSTerminal() {
                 <span>Payment: {paymentMethod}</span>
               </div>
               <p className="mt-1 font-black text-[9px] uppercase tracking-widest leading-tight">Thank you for visiting!</p>
-              <p className="uppercase tracking-[0.2em] font-bold mt-0.5 text-[6px] leading-none">Powered by KYROZPLUS</p>
+              <p className="uppercase tracking-[0.2em] font-bold mt-0.5 text-[6px] leading-none">Powered by KYROZ-PLUSPLUS</p>
             </div>
 
             {userQrCode && (

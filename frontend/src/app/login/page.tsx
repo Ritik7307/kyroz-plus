@@ -11,14 +11,13 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [isWakingServer, setIsWakingServer] = useState(false);
 
-  // Pre-warm backend and prefetch destination routes on mount
+  // Prefetch destination routes on mount for instant dashboard transitions
   useEffect(() => {
     router.prefetch('/dashboard');
     router.prefetch('/admin/dashboard');
 
-    // Ping server in background to eliminate Render free tier cold-start latency
+    // Silent background pre-warm of backend connection
     fetch(`${API_URL}/api/auth/login`, { method: 'OPTIONS' }).catch(() => {});
   }, [router]);
 
@@ -26,12 +25,6 @@ export default function LoginPage() {
     e.preventDefault();
     setError('');
     setIsLoading(true);
-    setIsWakingServer(false);
-
-    // If request takes longer than 3.5s (e.g. Render spin-up), inform user transparently
-    const coldStartTimer = setTimeout(() => {
-      setIsWakingServer(true);
-    }, 3500);
 
     const formData = new FormData(e.currentTarget);
     const email = (formData.get('email') as string || '').trim();
@@ -43,9 +36,6 @@ export default function LoginPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
-
-      clearTimeout(coldStartTimer);
-      setIsWakingServer(false);
 
       const data = await res.json();
 
@@ -62,8 +52,6 @@ export default function LoginPage() {
         router.replace('/dashboard');
       }
     } catch (err: any) {
-      clearTimeout(coldStartTimer);
-      setIsWakingServer(false);
       setError(err.message || 'Login failed. Please check your connection.');
       setIsLoading(false);
     }
@@ -74,7 +62,7 @@ export default function LoginPage() {
       <div className="max-w-md w-full bg-[#111111] border border-[#333333] rounded-2xl shadow-xl p-8">
         <div className="text-center mb-8 flex flex-col items-center">
           <Link href="/" className="inline-block mb-6 text-[#d4af37] text-4xl font-black tracking-tighter hover:opacity-80 transition">
-            KYROZ+
+            KYROZ-PLUS+
           </Link>
           <h2 className="text-3xl font-bold text-white mb-2">
             Welcome Back
@@ -87,12 +75,6 @@ export default function LoginPage() {
         {error && (
           <div className="mb-6 p-3 bg-red-900/30 border border-red-500/50 rounded-lg text-red-400 text-sm text-center">
             {error}
-          </div>
-        )}
-
-        {isWakingServer && (
-          <div className="mb-6 p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg text-amber-300 text-xs text-center animate-pulse">
-            Connecting to secure server...
           </div>
         )}
 
@@ -141,7 +123,7 @@ export default function LoginPage() {
             {isLoading ? (
               <>
                 <div className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin"></div>
-                <span>{isWakingServer ? 'Connecting...' : 'Logging in...'}</span>
+                <span>Logging in...</span>
               </>
             ) : (
               'Log In'

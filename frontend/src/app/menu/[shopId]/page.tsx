@@ -40,16 +40,16 @@ export default function DigitalMenu({ params }: { params: Promise<{ shopId: stri
     }
     
     // Save to session storage so they don't have to fill it out again if they refresh
-    sessionStorage.setItem('kyroz_menu_visitor_name', customerName);
-    sessionStorage.setItem('kyroz_menu_visitor_phone', customerPhone);
+    sessionStorage.setItem('KYROZ-PLUS_menu_visitor_name', customerName);
+    sessionStorage.setItem('KYROZ-PLUS_menu_visitor_phone', customerPhone);
     setIsAuthorized(true);
     fetchDishes();
   };
 
   useEffect(() => {
     // Check if they already entered details
-    const savedName = sessionStorage.getItem('kyroz_menu_visitor_name');
-    const savedPhone = sessionStorage.getItem('kyroz_menu_visitor_phone');
+    const savedName = sessionStorage.getItem('KYROZ-PLUS_menu_visitor_name');
+    const savedPhone = sessionStorage.getItem('KYROZ-PLUS_menu_visitor_phone');
     if (savedName && savedPhone) {
       setCustomerName(savedName);
       setCustomerPhone(savedPhone);
@@ -251,7 +251,7 @@ export default function DigitalMenu({ params }: { params: Promise<{ shopId: stri
       </div>
 
       <footer className="py-8 text-center border-t border-white/5 mt-8 opacity-40">
-        <p className="text-[10px] font-black uppercase tracking-[0.2em] mb-1">Powered By Kyrozplus</p>
+        <p className="text-[10px] font-black uppercase tracking-[0.2em] mb-1">Powered By KYROZ-PLUSplus</p>
         <p className="text-[8px] font-bold uppercase tracking-widest">Digital Menu System</p>
       </footer>
     </div>

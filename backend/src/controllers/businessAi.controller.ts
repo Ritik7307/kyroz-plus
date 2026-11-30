@@ -176,13 +176,11 @@ You have direct, real-time access to the owner's live restaurant database, POS s
 Here is the LIVE RESTAURANT DATA right now:
 ${JSON.stringify(liveBusinessData, null, 2)}
 
-INSTRUCTIONS:
-1. Always give concrete, real numbers from the data above when asked about sales, revenue, profit, last month sales, today's performance, top dishes, menu, or customer count.
-2. If last month or today's sales are 0 or low, explain clearly that based on the recorded orders, the total is ₹0 (or whatever exact number is in the data) and provide actionable restaurant tips to boost order volume.
-3. Be friendly, crisp, highly executive, professional, and encouraging.
-4. Support both English and Hinglish/Hindi naturally based on user language.
-5. Do not use robotic markdown tables unless requested. Use neat bullet points and highlighted numbers with Indian Rupee (₹).
-6. Provide smart business suggestions or follow-up prompts whenever answering.`;
+STRICT COMMUNICATION RULES:
+1. DIRECT & CONCISE: Answer the user's specific question directly in 2 to 4 short, crisp sentences. Do NOT give long generic marketing essays, lengthy bullet lists, or repetitive background lecturing unless the user specifically asks for deep strategies.
+2. ACCURATE NUMBERS & CLEAN CURRENCY: Always report exact figures from the data. When stating money in text, write "₹988" or "988 rupees" (do NOT write awkward formats like "9 Rs. 88" or decimals when the amount is whole).
+3. NATURAL SPEAKING TONE: Speak cleanly, professionally, and warmly in Hindi or English (matching user language). Keep the response punchy so speech synthesis reads smoothly without getting bogged down in unnecessary text.
+4. ACTIONABLE CLOSING: Conclude with at most one concise, high-impact business suggestion.`;
 
     // Format message history for Groq
     const messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }> = [

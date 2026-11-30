@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 
 export const metadata = {
-  title: 'Privacy Policy | KYROZ Plus',
-  description: 'Privacy Policy for KYROZ Plus platform and services — compliant with the Digital Personal Data Protection Act, 2023.',
+  title: 'Privacy Policy | KYROZ-PLUS Plus',
+  description: 'Privacy Policy for KYROZ-PLUS Plus platform and services — compliant with the Digital Personal Data Protection Act, 2023.',
 };
 
 export default function PrivacyPolicyPage() {
@@ -19,7 +19,7 @@ export default function PrivacyPolicyPage() {
           <span>Back to Dashboard</span>
         </Link>
 
-        <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">KYROZ Plus Privacy Policy</h1>
+        <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">KYROZ-PLUS Plus Privacy Policy</h1>
         <div className="text-sm text-white/60 mb-4 space-y-1">
           <p>Effective Date: 18 November 2026</p>
           <p>Last Updated: 18 November 2026</p>
@@ -27,7 +27,7 @@ export default function PrivacyPolicyPage() {
         <div className="bg-[#d4af37]/10 border border-[#d4af37]/30 rounded-xl p-4 mb-10 text-sm text-[#d4af37]">
           <strong>DPDP Compliance Notice:</strong> This Privacy Policy is updated in accordance with the{' '}
           <strong>Digital Personal Data Protection Act, 2023 (DPDP Act)</strong> of India and the rules thereunder.
-          KYROZ Technologies Pvt Ltd acts as a <strong>Data Fiduciary</strong> under the DPDP Act.
+          KYROZ-PLUS Technologies Pvt Ltd acts as a <strong>Data Fiduciary</strong> under the DPDP Act.
         </div>
 
         <div className="space-y-10 text-white/80 leading-relaxed">
@@ -36,8 +36,8 @@ export default function PrivacyPolicyPage() {
           <section>
             <h2 className="text-2xl font-semibold text-gold mb-3">1. Introduction &amp; Identity of Data Fiduciary</h2>
             <p>
-              Welcome to KYROZ Plus, a restaurant management and kitchen operating system operated by{' '}
-              <strong>KYROZ Technologies Pvt Ltd</strong> (hereinafter &quot;KYROZ&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;),
+              Welcome to KYROZ-PLUS Plus, a restaurant management and kitchen operating system operated by{' '}
+              <strong>KYROZ-PLUS Technologies Pvt Ltd</strong> (hereinafter &quot;KYROZ-PLUS&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;),
               a company incorporated under the laws of India. We are the <strong>Data Fiduciary</strong> as defined under
               the Digital Personal Data Protection Act, 2023 (&quot;DPDP Act&quot;).
             </p>
@@ -75,7 +75,7 @@ export default function PrivacyPolicyPage() {
               for which consent is obtained at the time of account creation or feature activation:
             </p>
             <ul className="list-disc list-inside mt-3 space-y-2 pl-2">
-              <li>Creating and managing your KYROZ Plus account</li>
+              <li>Creating and managing your KYROZ-PLUS Plus account</li>
               <li>Operating the platform and providing AI-powered restaurant tools</li>
               <li>Processing orders and generating billing, KOT, and invoicing</li>
               <li>Sending transactional and service-related notifications (WhatsApp, email)</li>
@@ -86,7 +86,7 @@ export default function PrivacyPolicyPage() {
             </ul>
             <p className="mt-3">
               You may withdraw your consent at any time by writing to us at{' '}
-              <a href="mailto:info@kyrozplus.com" className="text-gold hover:underline">info@kyrozplus.com</a>.
+              <a href="mailto:info@KYROZ-PLUSplus.com" className="text-gold hover:underline">info@KYROZ-PLUSplus.com</a>.
               Withdrawal of consent may result in inability to access certain features.
             </p>
           </section>
@@ -95,7 +95,7 @@ export default function PrivacyPolicyPage() {
           <section>
             <h2 className="text-2xl font-semibold text-gold mb-3">4. WhatsApp &amp; Third-Party Integrations</h2>
             <p>
-              KYROZ Plus integrates with the <strong>WhatsApp Business Platform</strong> (operated by Meta Platforms, Inc.).
+              KYROZ-PLUS Plus integrates with the <strong>WhatsApp Business Platform</strong> (operated by Meta Platforms, Inc.).
               Messages exchanged through our automated services are processed solely to provide requested restaurant
               management services, automate operations, and support customers. Meta&apos;s data practices are governed by
               their separate privacy policy.
@@ -185,7 +185,7 @@ export default function PrivacyPolicyPage() {
             </div>
             <p className="mt-4">
               To exercise any of the above rights, write to our Grievance Officer at{' '}
-              <a href="mailto:info@kyrozplus.com" className="text-gold hover:underline">info@kyrozplus.com</a>.
+              <a href="mailto:info@KYROZ-PLUSplus.com" className="text-gold hover:underline">info@KYROZ-PLUSplus.com</a>.
               We will respond within <strong>30 days</strong> of receiving your request.
             </p>
           </section>
@@ -222,9 +222,9 @@ export default function PrivacyPolicyPage() {
               to address data-related concerns:
             </p>
             <div className="bg-white/5 p-6 rounded-xl mt-4 border border-white/10">
-              <p className="font-semibold text-white">Grievance Officer — KYROZ Technologies Pvt Ltd</p>
-              <p className="mt-1">Email: <a href="mailto:info@kyrozplus.com" className="text-gold hover:underline">info@kyrozplus.com</a></p>
-              <p>Website: <a href="https://kyrozplus.com" className="text-gold hover:underline">https://kyrozplus.com</a></p>
+              <p className="font-semibold text-white">Grievance Officer — KYROZ-PLUS Technologies Pvt Ltd</p>
+              <p className="mt-1">Email: <a href="mailto:info@KYROZ-PLUSplus.com" className="text-gold hover:underline">info@KYROZ-PLUSplus.com</a></p>
+              <p>Website: <a href="https://KYROZ-PLUSplus.com" className="text-gold hover:underline">https://KYROZ-PLUSplus.com</a></p>
               <p>Phone: <a href="tel:+917887009800" className="text-gold hover:underline">+91 78870 09800</a></p>
               <p className="mt-3 text-white/60 text-sm">Response time: within 30 days of receiving your complaint.</p>
             </div>
@@ -245,7 +245,7 @@ export default function PrivacyPolicyPage() {
 
         {/* Footer note */}
         <div className="mt-12 pt-8 border-t border-white/10 text-center text-white/40 text-xs">
-          <p>© 2026 KYROZ Technologies Pvt Ltd. All rights reserved.</p>
+          <p>© 2026 KYROZ-PLUS Technologies Pvt Ltd. All rights reserved.</p>
           <p className="mt-1">This policy is governed by the laws of the Republic of India.</p>
         </div>
       </div>

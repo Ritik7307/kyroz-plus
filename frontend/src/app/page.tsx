@@ -67,7 +67,7 @@ export default async function Home() {
       {/* 1. Header */}
       <nav className="flex items-center justify-between px-4 md:px-12 py-6 border-b border-[#222]">
         <div className="flex items-center gap-2">
-          <span className="text-xl md:text-2xl font-extrabold tracking-tighter text-[#d4af37] whitespace-nowrap">KYROZ+</span>
+          <span className="text-xl md:text-2xl font-extrabold tracking-tighter text-[#d4af37] whitespace-nowrap">kyrozPlus+</span>
         </div>
         <div className="hidden md:flex gap-8 text-sm font-medium text-gray-300">
           <Link href="#how-it-works" className="hover:text-[#d4af37] transition">How it works</Link>
@@ -86,13 +86,13 @@ export default async function Home() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-[#d4af37]/5 rounded-full blur-[120px] pointer-events-none"></div>
         <div className="max-w-4xl mx-auto text-center relative z-10">
           <div className="inline-block mb-6 px-4 py-1.5 rounded-full border border-[#d4af37]/30 bg-[#d4af37]/10 text-[#d4af37] text-xs font-semibold tracking-wide uppercase">
-            KYROZ+: YOUR GROWTH PARTNER IN RESTAURANT EXCELLENCE
+            kyrozPlus+: YOUR GROWTH PARTNER IN RESTAURANT EXCELLENCE
           </div>
           <h1 className="text-4xl md:text-7xl font-extrabold tracking-tight mb-8 leading-tight">
             Staff on leave? <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#d4af37] to-[#f3e5ab]">Your kitchen shouldn't stop.</span>
           </h1>
           <p className="text-lg md:text-xl text-gray-400 mb-10 max-w-2xl mx-auto leading-relaxed">
-            KYROZ+ standardizes your base gravy, recipes and SOPs so a trained fresher can run your kitchen. No head chef needed. Your own brand. Your signature taste. No franchise fee. No royalty.
+            kyrozPlus+ standardizes your base gravy, recipes and SOPs so a trained fresher can run your kitchen. No head chef needed. Your own brand. Your signature taste. No franchise fee. No royalty.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
             <Link href="#how-it-works" className="w-full sm:w-auto px-8 py-4 bg-transparent border border-[#333] text-white font-bold rounded-full hover:bg-[#111] transition text-lg whitespace-nowrap">
@@ -151,7 +151,7 @@ export default async function Home() {
               <div className="w-12 h-12 rounded-full bg-[#d4af37] text-black font-bold text-xl flex items-center justify-center shrink-0">1</div>
               <div>
                 <h3 className="text-xl font-bold text-white mb-2">Morning:</h3>
-                <p className="text-gray-400">A kitchen helper prepares KYROZ+ Base in small batches from the standard formula.</p>
+                <p className="text-gray-400">A kitchen helper prepares kyrozPlus+ Base in small batches from the standard formula.</p>
               </div>
             </div>
 
@@ -175,7 +175,7 @@ export default async function Home() {
               <div className="w-12 h-12 rounded-full bg-[#d4af37] text-black font-bold text-xl flex items-center justify-center shrink-0">4</div>
               <div>
                 <h3 className="text-xl font-bold text-white mb-2">New staff?</h3>
-                <p className="text-gray-400">The SOP library and KYROZ KOSA help you train them quickly.</p>
+                <p className="text-gray-400">The SOP library and kyrozPlus KOSA help you train them quickly.</p>
               </div>
             </div>
           </div>
@@ -195,12 +195,12 @@ export default async function Home() {
               <div className="text-gray-300 leading-relaxed space-y-4">
                 <p>I run a spice manufacturing company, Aroma Agro International, and a restaurant, Hungry Mak's. In my own kitchen I faced what every owner faces: dependence on chefs, changing taste, cost leakage, and the stress when several staff suddenly take leave.</p>
                 <p>So I built a system: a standard base formula, recipes with SOPs, and software. At Hungry Mak's, freshers trained for one week now handle the kitchen, and I don't worry about who is on leave.</p>
-                <p>KYROZ+ is that system, made for your restaurant. Your brand stays yours. No franchise fee. No royalty. We charge only for the product and the software, and we help you with training and kitchen setup.</p>
+                <p>kyrozPlus+ is that system, made for your restaurant. Your brand stays yours. No franchise fee. No royalty. We charge only for the product and the software, and we help you with training and kitchen setup.</p>
               </div>
               <div className="mt-6 text-[#d4af37] font-bold">
                 Mohd Arif Kamal
-                <span className="block text-sm text-gray-500 font-normal">Founder, KYROZ+</span>
-                <a href="https://wa.me/918874581717?text=Hi%20Sir%2C%20I%20read%20your%20note%20on%20the%20KYROZ%2B%20website%20and%20would%20like%20to%20talk%20to%20you%20directly%20about%20my%20restaurant." target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 px-4 py-2 bg-[#25D366]/10 text-[#25D366] border border-[#25D366]/20 rounded-full hover:bg-[#25D366]/20 transition text-sm font-medium">
+                <span className="block text-sm text-gray-500 font-normal">Founder, kyrozPlus+</span>
+                <a href="https://wa.me/918874581717?text=Hi%20Sir%2C%20I%20read%20your%20note%20on%20the%20kyrozPlus%2B%20website%20and%20would%20like%20to%20talk%20to%20you%20directly%20about%20my%20restaurant." target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 px-4 py-2 bg-[#25D366]/10 text-[#25D366] border border-[#25D366]/20 rounded-full hover:bg-[#25D366]/20 transition text-sm font-medium">
                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
                   </svg>
@@ -238,7 +238,7 @@ export default async function Home() {
                 What Owners <span className="text-[#d4af37]">Say</span>
               </h2>
               <p className="text-gray-400 font-medium max-w-2xl mx-auto">
-                Real feedback from restaurants running on KYROZ+.
+                Real feedback from restaurants running on kyrozPlus+.
               </p>
             </div>
             
@@ -276,12 +276,12 @@ export default async function Home() {
         </section>
       )}
 
-      {/* 7. Meet KYROZ KOSA */}
+      {/* 7. Meet kyrozPlus KOSA */}
       <section id="features" className="py-24 px-6 relative">
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col md:flex-row items-center gap-16">
             <div className="flex-1">
-              <h2 className="text-3xl md:text-5xl font-bold mb-6">Meet KYROZ KOSA. <br /><span className="text-[#d4af37]">Your AI Consultant.</span></h2>
+              <h2 className="text-3xl md:text-5xl font-bold mb-6">Meet kyrozPlus KOSA. <br /><span className="text-[#d4af37]">Your AI Consultant.</span></h2>
               <p className="text-gray-400 text-lg mb-8 leading-relaxed">
                 Stop guessing. Ask KOSA. It answers from SOPs, recipes and costing files.
               </p>
@@ -306,7 +306,7 @@ export default async function Home() {
                 <div className="flex gap-3 mb-6 border-b border-[#222] pb-4 items-center">
                   <div className="w-10 h-10 rounded-full bg-[#d4af37] flex items-center justify-center font-bold text-black text-xl">K</div>
                   <div>
-                    <h4 className="font-bold text-white">KYROZ KOSA</h4>
+                    <h4 className="font-bold text-white">kyrozPlus KOSA</h4>
                     <p className="text-xs text-gray-500">Example</p>
                   </div>
                 </div>
@@ -324,7 +324,7 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 8. Why KYROZ+ (comparison table) */}
+      {/* 8. Why kyrozPlus+ (comparison table) */}
       <section className="py-20 bg-[#0a0a0a] px-6">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-12">
@@ -337,18 +337,18 @@ export default async function Home() {
           {/* Mobile view: Stacked cards */}
           <div className="block md:hidden space-y-4 mb-12">
             {[
-              { label: 'Total upfront cost', typical: '₹2 lakh – ₹2 crore', kyroz: '₹0' },
-              { label: 'Franchise fee', typical: 'Yes', kyroz: 'None' },
-              { label: 'Monthly royalty', typical: 'Yes', kyroz: 'None' },
-              { label: 'Brand name', typical: "Franchisor's", kyroz: 'Yours' },
-              { label: 'Taste', typical: 'Fixed by franchisor', kyroz: 'Your signature taste' },
-              { label: 'Training and kitchen setup', typical: 'Yes', kyroz: 'Yes' },
-              { label: 'Software', typical: 'Varies', kyroz: 'Included' },
+              { label: 'Total upfront cost', typical: '₹2 lakh – ₹2 crore', kyrozPlus: '₹0' },
+              { label: 'Franchise fee', typical: 'Yes', kyrozPlus: 'None' },
+              { label: 'Monthly royalty', typical: 'Yes', kyrozPlus: 'None' },
+              { label: 'Brand name', typical: "Franchisor's", kyrozPlus: 'Yours' },
+              { label: 'Taste', typical: 'Fixed by franchisor', kyrozPlus: 'Your signature taste' },
+              { label: 'Training and kitchen setup', typical: 'Yes', kyrozPlus: 'Yes' },
+              { label: 'Software', typical: 'Varies', kyrozPlus: 'Included' },
             ].map((item, index) => (
               <div key={index} className="bg-[#111] border border-[#222] p-5 rounded-xl text-left">
                 <div className="font-bold text-white text-lg mb-3">{item.label}</div>
                 <div className="text-sm text-gray-400 mb-1">Typical franchise: <span className="text-gray-300 font-medium">{item.typical}</span></div>
-                <div className="text-sm font-bold text-[#d4af37]">KYROZ+: {item.kyroz}</div>
+                <div className="text-sm font-bold text-[#d4af37]">kyrozPlus+: {item.kyrozPlus}</div>
               </div>
             ))}
           </div>
@@ -360,7 +360,7 @@ export default async function Home() {
                 <tr>
                   <th className="p-4 border-b border-[#333] text-gray-500 w-1/3"></th>
                   <th className="p-4 border-b border-[#333] text-white font-bold text-lg w-1/3">Typical franchise</th>
-                  <th className="p-4 border-b border-[#333] text-[#d4af37] font-bold text-lg w-1/3">KYROZ+</th>
+                  <th className="p-4 border-b border-[#333] text-[#d4af37] font-bold text-lg w-1/3">kyrozPlus+</th>
                 </tr>
               </thead>
               <tbody className="text-gray-300">
@@ -430,7 +430,7 @@ export default async function Home() {
           <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto text-left mb-16">
             {/* Starter Plan */}
             <div className="bg-[#111] border border-[#222] rounded-3xl p-8 hover:border-[#444] transition flex flex-col">
-              <h3 className="text-xl font-bold text-white mb-2 uppercase tracking-widest">KYROZ Starter</h3>
+              <h3 className="text-xl font-bold text-white mb-2 uppercase tracking-widest">kyrozPlus Starter</h3>
               <div className="flex flex-col mb-6">
                 <span className="text-xl font-bold text-gray-500 line-through">₹{pricing.starter.price}</span>
                 <div className="flex items-baseline gap-2">
@@ -465,7 +465,7 @@ export default async function Home() {
             {/* Premium Plan */}
             <div className="bg-gradient-to-b from-[#1a1505] to-[#111] border border-[#d4af37]/50 rounded-3xl p-8 relative transform md:-translate-y-4 shadow-[0_10px_40px_rgba(212,175,55,0.15)] flex flex-col">
               <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#d4af37] text-black text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Recommended</div>
-              <h3 className="text-xl font-bold text-[#d4af37] mb-2 uppercase tracking-widest">KYROZ Premium</h3>
+              <h3 className="text-xl font-bold text-[#d4af37] mb-2 uppercase tracking-widest">kyrozPlus Premium</h3>
               <div className="flex flex-col mb-6">
                 <span className="text-xl font-bold text-gray-500 line-through">₹{pricing.growth.price}</span>
                 <div className="flex items-baseline gap-2">
@@ -489,7 +489,7 @@ export default async function Home() {
                   <li className="flex items-start gap-3 text-sm text-white font-medium">
                     <span className="text-[#d4af37]">✓</span> Everything in Starter
                   </li>
-                  {['Full SOP Library', 'KYROZ+ Base Access', 'Costing Master', 'Inventory Management', 'KYROZ KOSA (AI Assistance)', 'Menu Engineering', 'Priority Support'].map(feature => (
+                  {['Full SOP Library', 'kyrozPlus+ Base Access', 'Costing Master', 'Inventory Management', 'kyrozPlus KOSA (AI Assistance)', 'Menu Engineering', 'Priority Support'].map(feature => (
                     <li key={feature} className="flex items-start gap-3 text-sm text-gray-300">
                       <span className="text-[#d4af37]">✓</span> {feature}
                     </li>
@@ -501,7 +501,7 @@ export default async function Home() {
 
             {/* Scale Plan */}
             <div className="bg-[#111] border border-[#222] rounded-3xl p-8 hover:border-[#444] transition flex flex-col relative overflow-hidden">
-              <h3 className="text-xl font-bold text-white mb-2 uppercase tracking-widest">KYROZ Scale</h3>
+              <h3 className="text-xl font-bold text-white mb-2 uppercase tracking-widest">kyrozPlus Scale</h3>
               <div className="flex flex-col mb-6">
                 <span className="text-xl font-bold text-gray-500 line-through">₹{pricing.scale.price}</span>
                 <div className="flex items-baseline gap-2">
@@ -568,20 +568,20 @@ export default async function Home() {
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6 text-center md:text-left">
           <div>
             <div className="text-2xl font-extrabold tracking-tighter text-[#d4af37] mb-2">
-              KYROZ+
+              kyrozPlus+
             </div>
             <div className="text-sm font-medium text-gray-400">powered by Aroma Agro International</div>
           </div>
 
           <div className="flex flex-wrap justify-center gap-6 text-sm text-gray-400">
             <a href="tel:+917887009800" className="hover:text-[#d4af37] transition">+91 78870 09800</a>
-            <a href="mailto:info@kyrozplus.com" className="hover:text-[#d4af37] transition">info@kyrozplus.com</a>
+            <a href="mailto:info@kyrozPlusplus.com" className="hover:text-[#d4af37] transition">info@kyrozPlusplus.com</a>
             <Link href="/privacy-policy" className="hover:text-[#d4af37] transition">Privacy Policy</Link>
             <Link href="/terms-of-service" className="hover:text-[#d4af37] transition">Terms of Service</Link>
           </div>
 
           <div className="text-sm text-gray-500">
-            © {new Date().getFullYear()} KYROZ+. All rights reserved.
+            © {new Date().getFullYear()} kyrozPlus+. All rights reserved.
           </div>
         </div>
       </footer>

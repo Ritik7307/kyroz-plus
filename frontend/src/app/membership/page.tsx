@@ -2,9 +2,9 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'KYROZ Membership Plans | Premium Restaurant Management SaaS',
-  description: 'Explore KYROZ membership plans. Upgrade your restaurant operations with our advanced KOT, POS, AI-driven Costing, and Inventory Management tools.',
-  keywords: 'Restaurant POS, Restaurant Management SaaS, Billing Software, Kitchen Operating System, KYROZ Pricing, Restaurant Software India, Restaurant KOT system, Inventory management for restaurants',
+  title: 'KYROZ-PLUS Membership Plans | Premium Restaurant Management SaaS',
+  description: 'Explore KYROZ-PLUS membership plans. Upgrade your restaurant operations with our advanced KOT, POS, AI-driven Costing, and Inventory Management tools.',
+  keywords: 'Restaurant POS, Restaurant Management SaaS, Billing Software, Kitchen Operating System, KYROZ-PLUS Pricing, Restaurant Software India, Restaurant KOT system, Inventory management for restaurants',
 };
 
 export default function PublicMembershipPage() {
@@ -38,7 +38,7 @@ export default function PublicMembershipPage() {
             Choose Your Plan
           </h2>
           <p className="text-gray-400 text-lg max-w-2xl mx-auto font-medium leading-relaxed">
-            Scale your restaurant operations with the perfect set of tools. Start for free or unlock the full power of KYROZ KOSA (AI).
+            Scale your restaurant operations with the perfect set of tools. Start for free or unlock the full power of KYROZ-PLUS KOSA (AI).
           </p>
         </div>
 
@@ -102,7 +102,7 @@ export default function PublicMembershipPage() {
                 <span className="text-[#d4af37] font-bold">✓</span> Costing & Margin Tools
               </li>
               <li className="flex items-center gap-3 text-gray-500">
-                <span className="text-gray-600">✕</span> KYROZ KOSA (AI)
+                <span className="text-gray-600">✕</span> KYROZ-PLUS KOSA (AI)
               </li>
             </ul>
 
@@ -134,7 +134,7 @@ export default function PublicMembershipPage() {
                 <span className="text-green-500">✓</span> Everything in Pro
               </li>
               <li className="flex items-center gap-3 text-gray-300 font-bold">
-                <span className="text-[#d4af37] font-bold">✓</span> Full KYROZ KOSA (AI) Access
+                <span className="text-[#d4af37] font-bold">✓</span> Full KYROZ-PLUS KOSA (AI) Access
               </li>
               <li className="flex items-center gap-3 text-gray-300">
                 <span className="text-green-500">✓</span> Scaling Strategies
@@ -154,7 +154,7 @@ export default function PublicMembershipPage() {
       {/* Footer */}
       <footer className="w-full border-t border-white/5 bg-black/50 py-10 px-6 text-center">
         <p className="text-xs font-black text-white/20 uppercase tracking-[0.2em]">
-          © 2026 KYROZ TECHNOLOGIES PVT LTD. ALL RIGHTS RESERVED.
+          © 2026 KYROZ-PLUS TECHNOLOGIES PVT LTD. ALL RIGHTS RESERVED.
         </p>
       </footer>
     </div>

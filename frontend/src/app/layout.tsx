@@ -1,5 +1,8 @@
-import { Inter } from "next/font/google";
+
 import Script from "next/script";
+import { Inter } from "next/font/google";
+
+
 import "./globals.css";
 
 const inter = Inter({
@@ -9,12 +12,12 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "KYROZ-PLUS | AI-Powered Restaurant Operating System",
-  description: "Standardize your kitchen, control food costs, and scale your restaurant with KYROZ Chef.",
+  description: "Standardize your kitchen, control food costs, and scale your restaurant with KYROZ-PLUS Chef.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Kyroz POS",
+    title: "KYROZ-PLUS POS",
   },
   formatDetection: {
     telephone: false,

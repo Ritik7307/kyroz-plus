@@ -412,8 +412,8 @@ export default function MarketingCRM() {
                       <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-4 rounded-xl text-xs text-left max-w-md mb-6 w-full">
                         <p className="font-bold mb-1">Billing Notice:</p>
                         <ul className="list-disc pl-4 space-y-1 text-foreground/60">
-                          <li>WhatsApp message charges are billed directly by Meta and are not included in your KyrozPlus subscription.</li>
-                          <li>KyrozPlus provides automation tools only.</li>
+                          <li>WhatsApp message charges are billed directly by Meta and are not included in your KYROZ-PLUSPlus subscription.</li>
+                          <li>KYROZ-PLUSPlus provides automation tools only.</li>
                         </ul>
                       </div>
 
@@ -477,7 +477,7 @@ export default function MarketingCRM() {
                             Billing: <span className="text-yellow-400 font-bold bg-yellow-400/10 px-2 py-0.5 rounded text-xs">Charges handled directly by Meta</span>
                           </div>
                           <div className="text-sm text-foreground/60 flex items-center gap-2 mt-1">
-                            KyrozPlus Subscription: <span className="text-green-400 font-bold bg-green-400/10 px-2 py-0.5 rounded text-xs">Active</span>
+                            KYROZ-PLUSPlus Subscription: <span className="text-green-400 font-bold bg-green-400/10 px-2 py-0.5 rounded text-xs">Active</span>
                           </div>
                           <p className="text-xs text-foreground/40 mt-3">Last Synced: {new Date(waStatus.lastSynced).toLocaleString()}</p>
                         </div>
@@ -640,7 +640,7 @@ export default function MarketingCRM() {
                             {activePreview === 'Loyalty' && (
                               <>
                                 <p className="font-bold mb-2">Congrats! 🎉</p>
-                                <p className="mb-2">You've earned <strong>50 Kyroz Points</strong> from your last visit.</p>
+                                <p className="mb-2">You've earned <strong>50 KYROZ-PLUS Points</strong> from your last visit.</p>
                                 <p className="mb-2">You now have <strong>250 Points</strong> total.</p>
                                 <p className="text-xs text-foreground/50">Show this message to redeem 10% off your next bill!</p>
                               </>

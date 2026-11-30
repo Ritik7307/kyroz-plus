@@ -261,7 +261,7 @@ export default function AccountPage() {
             
             <div className="flex items-center justify-between gap-3 mb-6 min-w-0">
               <div className="min-w-0 flex-1">
-                <p className="text-xl sm:text-2xl font-bold text-gold truncate">{user?.subscriptionPlan || 'KYROZ STARTER'}</p>
+                <p className="text-xl sm:text-2xl font-bold text-gold truncate">{user?.subscriptionPlan || 'KYROZ-PLUS STARTER'}</p>
                 {user?.subscriptionExpiryDate ? (
                   <p className="text-[11px] sm:text-xs text-foreground/50 mt-1">
                     Expires: {new Date(user.subscriptionExpiryDate).toLocaleDateString()}

@@ -93,7 +93,7 @@ export default function UserManagementPage() {
             Administration
           </div>
           <h1 className="text-4xl font-black tracking-tighter">MEMBER <span className="text-gold">MANAGEMENT</span></h1>
-          <p className="text-foreground/40 text-sm mt-2 font-medium">Control platform access and manage user roles across the KYROZ ecosystem.</p>
+          <p className="text-foreground/40 text-sm mt-2 font-medium">Control platform access and manage user roles across the KYROZ-PLUS ecosystem.</p>
         </div>
 
         <div className="flex items-center gap-4">

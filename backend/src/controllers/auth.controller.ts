@@ -217,7 +217,7 @@ export const getProfile = async (req: AuthRequest, res: Response): Promise<void>
       return;
     }
 
-    const user = await User.findById(req.user.userId).select('-otpHash');
+    const user = await User.findById(req.user.userId).select('-otpHash -password -premiumPasswordHash');
     if (!user) {
       res.status(404).json({ error: 'User not found' });
       return;
@@ -232,7 +232,12 @@ export const getProfile = async (req: AuthRequest, res: Response): Promise<void>
       }
     }
 
-    res.status(200).json(user);
+    const userData = user.toObject();
+    // Add boolean indicating if owner has set a premium password
+    const userWithMeta = await User.findById(req.user.userId).select('premiumPasswordHash');
+    userData.hasPremiumPassword = !!userWithMeta?.premiumPasswordHash;
+
+    res.status(200).json(userData);
   } catch (error) {
     res.status(500).json({ error: 'Server error fetching profile' });
   }
@@ -338,5 +343,76 @@ export const resetPassword = async (req: Request, res: Response): Promise<void> 
   } catch (error: any) {
     console.error('Error resetting password:', error);
     res.status(500).json({ error: 'Server error resetting password' });
+  }
+};
+
+// --- SCALE PLAN OWNER PREMIUM SECURITY ---
+export const setPremiumPassword = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const userId = req.user?.userId;
+    const { password } = req.body;
+
+    if (!password || String(password).trim().length < 4) {
+      res.status(400).json({ error: 'Premium security password must be at least 4 characters long' });
+      return;
+    }
+
+    const user = await User.findById(userId);
+    if (!user) {
+      res.status(404).json({ error: 'User not found' });
+      return;
+    }
+
+    // Only actual owner (not staff/sub-account) on Scale / Elite / Admin can set this
+    const plan = user.subscriptionPlan;
+    if ((plan !== 'Scale' && plan !== 'Elite' && plan !== 'Admin') || user.ownerId) {
+      res.status(403).json({ error: 'Premium security password is only available to primary restaurant owners on the Scale plan.' });
+      return;
+    }
+
+    const hash = await bcrypt.hash(String(password).trim(), 10);
+    user.premiumPasswordHash = hash;
+    await user.save();
+
+    res.status(200).json({ message: 'Premium owner password configured successfully' });
+  } catch (error: any) {
+    console.error('Error setting premium password:', error);
+    res.status(500).json({ error: 'Server error setting premium password' });
+  }
+};
+
+export const verifyPremiumPassword = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const userId = req.user?.userId;
+    const { password } = req.body;
+
+    const user = await User.findById(userId);
+    if (!user) {
+      res.status(404).json({ error: 'User not found' });
+      return;
+    }
+
+    // Must be primary owner (no ownerId)
+    if (user.ownerId) {
+      res.status(403).json({ error: 'Access restricted to primary owner only.' });
+      return;
+    }
+
+    if (!user.premiumPasswordHash) {
+      // No premium password set yet, grant access
+      res.status(200).json({ verified: true, needsSetup: true });
+      return;
+    }
+
+    const isMatch = await bcrypt.compare(String(password || '').trim(), user.premiumPasswordHash);
+    if (!isMatch) {
+      res.status(401).json({ error: 'Incorrect Premium security password' });
+      return;
+    }
+
+    res.status(200).json({ verified: true, message: 'Premium access unlocked' });
+  } catch (error: any) {
+    console.error('Error verifying premium password:', error);
+    res.status(500).json({ error: 'Server error verifying premium password' });
   }
 };

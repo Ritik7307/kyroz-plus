@@ -153,13 +153,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     { name: 'Inventory', path: '/dashboard/inventory', id: 'inventory', icon: Utensils },
     { name: 'SOP Packets', path: '/dashboard/packets', id: 'packets', icon: Package },
     { name: 'Sales History', path: '/dashboard/history', id: 'history', icon: TrendingUp },
-    { name: 'Chef', path: '/dashboard/ai', id: 'ai', icon: MessageSquare },
+    { name: 'Chef AI', path: '/dashboard/ai', id: 'ai', icon: MessageSquare },
+    { name: 'Business AI', path: '/dashboard/business-ai', id: 'business-ai', icon: MessageSquare },
     { name: 'Costing Master', path: '/dashboard/costing', id: 'costing', icon: IndianRupee },
     { name: 'Wastage Master', path: '/dashboard/wastage', id: 'wastage', icon: Trash2 },
+    { name: 'Marketing CRM', path: '/dashboard/marketing', id: 'marketing', ownerOnly: true, icon: Users },
     { name: 'Customers', path: '/dashboard/customers', id: 'customers', icon: Users },
     { name: 'Manage Team', path: '/dashboard/team', id: 'team', ownerOnly: true, icon: Users },
-    { name: 'Premium', path: '/dashboard/premium', id: 'premium', icon: Crown },
-    { name: 'Account', path: '/dashboard/account', id: 'account', icon: User },
+    { name: 'Elite Multi-Outlet', path: '/dashboard/elite', id: 'elite', icon: Crown },
+    { name: 'Premium Intelligence', path: '/dashboard/premium', id: 'premium', icon: Crown },
+    { name: 'Account Settings', path: '/dashboard/account', id: 'account', icon: User },
   ];
 
   const navLinks = allNavLinks.filter(link => {
@@ -259,7 +262,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         permissions={user?.permissions || []}
       />
 
-      <header className="h-20 lg:h-24 border-b border-foreground/5 bg-background/50 backdrop-blur-xl sticky top-0 z-50 px-3 sm:px-4 md:px-6 lg:px-8 flex items-center justify-between print:hidden max-w-full overflow-hidden">
+      <header className="h-20 lg:h-24 border-b border-foreground/5 bg-background/50 backdrop-blur-xl sticky top-0 z-[100] px-3 sm:px-4 md:px-6 lg:px-8 flex items-center justify-between print:hidden max-w-full">
         {/* Left Section: Menu & Logo */}
         <div className="flex items-center gap-4 min-w-fit">
           <button 
@@ -325,7 +328,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 10 }}
-                    className="absolute top-full right-0 mt-3 bg-card glass-card border border-foreground/10 rounded-2xl p-4 w-56 shadow-2xl z-[70] space-y-1.5"
+                    className="absolute top-full right-0 mt-3 bg-[#111111]/95 backdrop-blur-xl border border-gold/20 rounded-2xl p-3 w-64 shadow-2xl z-[70] space-y-1 max-h-[75vh] overflow-y-auto custom-scrollbar"
                   >
                     {moreLinks.map((link) => {
                       const Icon = (link as any).icon;
@@ -335,10 +338,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                           key={link.path}
                           href={link.path}
                           onClick={() => setIsMoreOpen(false)}
-                          className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all text-xs font-black uppercase tracking-widest ${
+                          className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all text-xs font-bold tracking-wide ${
                             isActive 
-                              ? 'bg-gold/10 text-gold border border-gold/20' 
-                              : 'text-foreground/70 hover:text-gold hover:bg-foreground/5 border border-transparent'
+                              ? 'bg-gold/15 text-gold border border-gold/30' 
+                              : 'text-foreground/75 hover:text-gold hover:bg-foreground/5 border border-transparent'
                           }`}
                         >
                           {Icon && <Icon size={16} className={isActive ? 'text-gold' : 'text-foreground/60'} />}
@@ -395,7 +398,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </div>
                 <h3 className="text-3xl font-black text-foreground mb-4 tracking-tight">Feature Locked</h3>
                 <p className="text-foreground/60 mb-8 font-medium leading-relaxed">
-                  You need an active premium subscription to access this feature. Upgrade your plan to unlock the full power of KYROZ KOSA.
+                  You need an active premium subscription to access this feature. Upgrade your plan to unlock the full power of KYROZ-PLUS KOSA.
                 </p>
                 <Link 
                   href="/dashboard/membership"
@@ -438,7 +441,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 The world's most advanced Kitchen Operating System. Standardizing excellence for elite restaurants globally.
               </p>
               <div className="flex gap-4">
-                <a href="https://www.instagram.com/kyroz_plus?igsi=MTBrcDdodmJ5eXRodA==" target="_blank" className="p-2.5 bg-foreground/5 hover:bg-gold/10 rounded-xl text-foreground/60 hover:text-gold transition-all border border-foreground/5">
+                <a href="https://www.instagram.com/KYROZ-PLUS_plus?igsi=MTBrcDdodmJ5eXRodA==" target="_blank" className="p-2.5 bg-foreground/5 hover:bg-gold/10 rounded-xl text-foreground/60 hover:text-gold transition-all border border-foreground/5">
                   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4s1.791-4 4-4 4 1.79 4 4-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
                 </a>
                 <a href="https://www.facebook.com/profile.php?id=61591653621553&mibextid=wwXIfr" target="_blank" className="p-2.5 bg-foreground/5 hover:bg-gold/10 rounded-xl text-foreground/60 hover:text-gold transition-all border border-foreground/5">
@@ -458,9 +461,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   </a>
                 </li>
                 <li>
-                  <a href="mailto:info@kyrozplus.com" className="flex items-center gap-3 text-foreground/80 hover:text-gold transition-all group">
+                  <a href="mailto:info@KYROZ-PLUSplus.com" className="flex items-center gap-3 text-foreground/80 hover:text-gold transition-all group">
                     <div className="w-8 h-8 rounded-lg bg-foreground/5 flex items-center justify-center group-hover:bg-gold/10 transition-all"><span className="text-[14px]">✉️</span></div>
-                    <span className="text-[11px] font-bold truncate max-w-[150px] md:max-w-none">info@kyrozplus.com</span>
+                    <span className="text-[11px] font-bold truncate max-w-[150px] md:max-w-none">info@KYROZ-PLUSplus.com</span>
                   </a>
                 </li>
               </ul>
@@ -499,7 +502,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           {/* Bottom Bar */}
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-4 border-t border-foreground/5 text-center md:text-left">
             <p className="text-[10px] md:text-xs font-black text-foreground/60 uppercase tracking-[0.2em]">
-              © 2026 KYROZ TECHNOLOGIES PVT LTD. ALL RIGHTS RESERVED.
+              © 2026 KYROZ-PLUS TECHNOLOGIES PVT LTD. ALL RIGHTS RESERVED.
             </p>
             <div className="flex gap-6 md:gap-8">
               <Link href="/privacy-policy" className="text-[10px] font-black text-foreground/60 hover:text-gold uppercase tracking-widest">Privacy Policy</Link>

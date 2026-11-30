@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 
 export const metadata = {
-  title: 'Terms of Service | KYROZ Plus',
-  description: 'Terms of Service for KYROZ Plus platform and services.',
+  title: 'Terms of Service | KYROZ-PLUS Plus',
+  description: 'Terms of Service for KYROZ-PLUS Plus platform and services.',
 };
 
 export default function TermsOfServicePage() {
@@ -18,24 +18,24 @@ export default function TermsOfServicePage() {
           <ArrowLeft size={20} />
           <span>Back to Dashboard</span>
         </Link>
-        <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">KYROZ Plus Terms of Service</h1>
+        <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">KYROZ-PLUS Plus Terms of Service</h1>
         <div className="text-sm text-white/60 mb-12 space-y-1">
           <p>Effective Date: 26 June 2026</p>
-          <p>Company: KYROZ Plus</p>
+          <p>Company: KYROZ-PLUS Plus</p>
         </div>
 
         <div className="space-y-8 text-white/80 leading-relaxed">
           <section>
             <h2 className="text-2xl font-semibold text-gold mb-3">Acceptance</h2>
             <p>
-              By using KYROZ Plus you agree to these Terms of Service.
+              By using KYROZ-PLUS Plus you agree to these Terms of Service.
             </p>
           </section>
 
           <section>
             <h2 className="text-2xl font-semibold text-gold mb-3">Services</h2>
             <p>
-              KYROZ Plus provides restaurant management software, automation tools and related business services.
+              KYROZ-PLUS Plus provides restaurant management software, automation tools and related business services.
             </p>
           </section>
 
@@ -56,14 +56,14 @@ export default function TermsOfServicePage() {
           <section>
             <h2 className="text-2xl font-semibold text-gold mb-3">Intellectual Property</h2>
             <p>
-              All KYROZ Plus software, branding and content remain the property of KYROZ Plus unless otherwise stated.
+              All KYROZ-PLUS Plus software, branding and content remain the property of KYROZ-PLUS Plus unless otherwise stated.
             </p>
           </section>
 
           <section>
             <h2 className="text-2xl font-semibold text-gold mb-3">Limitation of Liability</h2>
             <p>
-              KYROZ Plus is provided on an &apos;as available&apos; basis. Liability is limited to the maximum extent permitted by law.
+              KYROZ-PLUS Plus is provided on an &apos;as available&apos; basis. Liability is limited to the maximum extent permitted by law.
             </p>
           </section>
 
@@ -77,7 +77,7 @@ export default function TermsOfServicePage() {
           <section>
             <h2 className="text-2xl font-semibold text-gold mb-3">Contact</h2>
             <div className="bg-white/5 p-6 rounded-lg mt-4 border border-white/10">
-              <p>Email: <a href="mailto:info@kyrozplus.com" className="text-gold hover:underline">info@kyrozplus.com</a></p>
+              <p>Email: <a href="mailto:info@KYROZ-PLUSplus.com" className="text-gold hover:underline">info@KYROZ-PLUSplus.com</a></p>
             </div>
           </section>
         </div>
