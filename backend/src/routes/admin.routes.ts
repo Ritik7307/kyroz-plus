@@ -100,9 +100,61 @@ router.post('/push-notification', authenticateToken, isAdmin, async (req: AuthRe
   }
 });
 
+// Admin-only Razorpay AutoPay Webhook Configuration (never exposed publicly)
+router.get('/razorpay-config', authenticateToken, isAdmin, async (_req: AuthRequest, res: Response) => {
+  try {
+    const envSecret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim() || '';
+    const dbSetting = await GlobalSetting.findOne({ key: 'razorpay_config' });
+    const dbSecret = ((dbSetting?.value as any)?.webhookSecret || '').trim();
+    const activeSecret = envSecret || dbSecret;
+
+    const mask = (s: string) => (s.length <= 4 ? (s ? '••••' : '') : `${'•'.repeat(Math.min(12, s.length - 4))}${s.slice(-4)}`);
+
+    res.json({
+      hasWebhookSecret: Boolean(activeSecret),
+      maskedWebhookSecret: activeSecret ? mask(activeSecret) : '',
+      source: envSecret ? 'env' : dbSecret ? 'admin_panel' : 'none',
+      keyMode: process.env.RAZORPAY_KEY_ID?.startsWith('rzp_live_') ? 'live' : 'test'
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to load Razorpay config' });
+  }
+});
+
+router.put('/razorpay-config', authenticateToken, isAdmin, async (req: AuthRequest, res: Response) => {
+  try {
+    const webhookSecret = typeof req.body?.webhookSecret === 'string' ? req.body.webhookSecret.trim() : '';
+    if (!webhookSecret) {
+      return res.status(400).json({ error: 'Webhook secret cannot be empty' });
+    }
+
+    await GlobalSetting.findOneAndUpdate(
+      { key: 'razorpay_config' },
+      { value: { webhookSecret }, updatedAt: new Date() },
+      { upsert: true, new: true }
+    );
+
+    const masked = webhookSecret.length <= 4
+      ? '••••'
+      : `${'•'.repeat(Math.min(12, webhookSecret.length - 4))}${webhookSecret.slice(-4)}`;
+
+    res.json({
+      message: 'Razorpay Webhook Secret saved successfully!',
+      hasWebhookSecret: true,
+      maskedWebhookSecret: masked
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to save Razorpay config' });
+  }
+});
+
 // Get global settings (specifically pricing) - PUBLIC ROUTE (for main website)
 router.get('/settings/:key', async (req: Response | any, res: Response) => {
   try {
+    if (req.params.key === 'razorpay_config' || req.params.key === 'razorpay_plans') {
+      return res.status(403).json({ error: 'Forbidden' });
+    }
+
     const setting = await GlobalSetting.findOne({ key: req.params.key });
     if (!setting) {
       return res.status(404).json({ error: 'Setting not found' });

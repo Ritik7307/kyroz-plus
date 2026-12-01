@@ -14,7 +14,7 @@ export interface AuthRequest extends Request {
   };
 }
 
-export const authenticateToken = (req: AuthRequest, res: Response, next: NextFunction): void => {
+export const authenticateToken = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
 
@@ -31,11 +31,30 @@ export const authenticateToken = (req: AuthRequest, res: Response, next: NextFun
     if (verified.plan === 'Elite') verified.plan = 'Scale';
 
     if (verified.plan !== 'None' && verified.plan !== 'Admin') {
-      const isExpired = !verified.subscriptionExpiryDate || new Date() > new Date(verified.subscriptionExpiryDate);
-      if (isExpired) {
-        verified.plan = 'None';
-        // Fire and forget DB update to downgrade user, preserving the date
-        User.findByIdAndUpdate(verified.userId, { subscriptionPlan: 'None' }).catch(console.error);
+      const isJwtExpired = !verified.subscriptionExpiryDate || new Date() > new Date(verified.subscriptionExpiryDate);
+      if (isJwtExpired) {
+        // Check live DB before downgrading in case a Razorpay AutoPay webhook renewed the subscription
+        const liveUser = await User.findById(verified.userId)
+          .select('subscriptionPlan subscriptionExpiryDate')
+          .lean() as { subscriptionPlan?: string; subscriptionExpiryDate?: Date } | null;
+
+        const isDbValid = liveUser &&
+          liveUser.subscriptionPlan &&
+          liveUser.subscriptionPlan !== 'None' &&
+          liveUser.subscriptionExpiryDate &&
+          new Date(liveUser.subscriptionExpiryDate) > new Date();
+
+        if (isDbValid) {
+          verified.plan = liveUser!.subscriptionPlan;
+          verified.subscriptionExpiryDate = liveUser!.subscriptionExpiryDate;
+        } else {
+          verified.plan = 'None';
+          User.findByIdAndUpdate(verified.userId, {
+            subscriptionPlan: 'None',
+            subscriptionStatus: 'expired',
+            autoRenew: false
+          }).catch(console.error);
+        }
       }
     }
 

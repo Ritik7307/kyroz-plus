@@ -34,7 +34,11 @@ const startSubscriptionReminderCron = () => {
 
           let message = '';
 
-          if (diffDays === 1) {
+          if (user.autoRenew && user.subscriptionStatus === 'active') {
+            if (diffDays === 1) {
+              message = `Dear ${user.shopName || 'Restaurant Owner'},\n\nJust a heads-up that your KYROZ+ *${user.subscriptionPlan} Plan* AutoPay will automatically renew tomorrow. No action is needed as long as your payment method is active.\n\nThank you,\nThe KYROZ+ Team`;
+            }
+          } else if (diffDays === 1) {
             // Expires Tomorrow
             message = `Dear ${user.shopName || 'Restaurant Owner'},\n\nJust a friendly reminder that your KYROZ+ subscription expires tomorrow. Please renew to avoid losing access to premium features like AI tools, costing, and master SOPs.\n\nThank you,\nThe KYROZ+ Team`;
           } else if (diffDays === 0) {

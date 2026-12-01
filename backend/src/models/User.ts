@@ -13,6 +13,10 @@ export interface IUser extends Document {
   permissions: string[]; // List of accessible module IDs
   subscriptionPlan: 'None' | 'Starter' | 'Growth' | 'Scale' | 'Admin';
   subscriptionExpiryDate?: Date;
+  razorpaySubscriptionId?: string;
+  razorpayPlanId?: string;
+  subscriptionStatus?: 'none' | 'created' | 'authenticated' | 'active' | 'pending' | 'halted' | 'cancelled' | 'completed' | 'expired';
+  autoRenew?: boolean;
   selectedSopCategory?: string;
   ownerId?: mongoose.Types.ObjectId; // Links staff to their Manager
   otpHash?: string;
@@ -45,6 +49,14 @@ const UserSchema: Schema = new Schema(
     permissions: { type: [String], default: [] },
     subscriptionPlan: { type: String, enum: ['None', 'Starter', 'Growth', 'Scale', 'Admin'], default: 'None' },
     subscriptionExpiryDate: { type: Date },
+    razorpaySubscriptionId: { type: String },
+    razorpayPlanId: { type: String },
+    subscriptionStatus: {
+      type: String,
+      enum: ['none', 'created', 'authenticated', 'active', 'pending', 'halted', 'cancelled', 'completed', 'expired'],
+      default: 'none'
+    },
+    autoRenew: { type: Boolean, default: false },
     selectedSopCategory: { type: String },
     ownerId: { type: Schema.Types.ObjectId, ref: 'User' },
     otpHash: { type: String },

@@ -153,7 +153,19 @@ export const login = async (req: Request, res: Response): Promise<void> => {
     res.status(200).json({
       message: 'Login successful',
       token,
-      user: { id: user._id, email: user.email, name: user.name, role: user.role, plan: user.subscriptionPlan, shopName: user.shopName, permissions: user.permissions || [], subscriptionExpiryDate: user.subscriptionExpiryDate }
+      user: {
+        id: user._id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        plan: user.subscriptionPlan,
+        shopName: user.shopName,
+        permissions: user.permissions || [],
+        subscriptionExpiryDate: user.subscriptionExpiryDate,
+        autoRenew: user.autoRenew || false,
+        subscriptionStatus: user.subscriptionStatus || 'none',
+        razorpaySubscriptionId: user.razorpaySubscriptionId
+      }
     });
 
     // --- Background tasks after response is sent ---

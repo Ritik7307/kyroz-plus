@@ -12,7 +12,10 @@ import {
   Save,
   RefreshCw,
   Server,
-  Cloud
+  Cloud,
+  CreditCard,
+  Copy,
+  Check
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -27,6 +30,15 @@ export default function AdminSettingsPage() {
     pro: { price: 9999, discount: 50, finalPrice: 4999 },
     elite: { price: 19999, discount: 50, finalPrice: 9999 }
   });
+  const [webhookSecretInput, setWebhookSecretInput] = useState('');
+  const [razorpayConfig, setRazorpayConfig] = useState<{
+    hasWebhookSecret: boolean;
+    maskedWebhookSecret: string;
+    source: string;
+    keyMode: string;
+  } | null>(null);
+  const [savingWebhook, setSavingWebhook] = useState(false);
+  const [copiedField, setCopiedField] = useState<string | null>(null);
 
 
   React.useEffect(() => {
@@ -49,7 +61,63 @@ export default function AdminSettingsPage() {
       })
       .catch(err => console.error('Failed to load pricing:', err));
 
+    const token = localStorage.getItem('token');
+    if (token) {
+      fetch(`${API_URL}/api/admin/razorpay-config`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store'
+      })
+        .then(res => (res.ok ? res.json() : null))
+        .then(cfg => {
+          if (cfg) setRazorpayConfig(cfg);
+        })
+        .catch(err => console.error('Failed to load Razorpay config:', err));
+    }
+
   }, []);
+
+  const handleSaveWebhookSecret = async () => {
+    if (!webhookSecretInput.trim()) {
+      alert('Please paste your Razorpay Webhook Secret first.');
+      return;
+    }
+    try {
+      setSavingWebhook(true);
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API_URL}/api/admin/razorpay-config`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ webhookSecret: webhookSecretInput.trim() })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setRazorpayConfig(prev => ({
+          hasWebhookSecret: true,
+          maskedWebhookSecret: data.maskedWebhookSecret,
+          source: prev?.source === 'env' ? 'env' : 'admin_panel',
+          keyMode: prev?.keyMode || 'live'
+        }));
+        setWebhookSecretInput('');
+        alert('Razorpay Webhook Secret saved successfully!');
+      } else {
+        alert(data.error || 'Failed to save Webhook Secret');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Error saving Webhook Secret');
+    } finally {
+      setSavingWebhook(false);
+    }
+  };
+
+  const handleCopy = (key: string, value: string) => {
+    navigator.clipboard.writeText(value);
+    setCopiedField(key);
+    setTimeout(() => setCopiedField(null), 2000);
+  };
 
   const handleSavePricing = async () => {
     try {
@@ -80,6 +148,7 @@ export default function AdminSettingsPage() {
 
   const settingsTabs = [
     { name: 'Pricing', icon: Database },
+    { name: 'Razorpay AutoPay', icon: CreditCard },
     { name: 'General', icon: Settings },
     { name: 'Security', icon: Shield },
     { name: 'Infrastructure', icon: Server },
@@ -211,7 +280,96 @@ export default function AdminSettingsPage() {
                 </div>
               )}
 
-              {activeTab !== 'Pricing' && (
+              {activeTab === 'Razorpay AutoPay' && (
+                <div className="space-y-8">
+                  <div className="bg-foreground/5 border border-foreground/10 rounded-2xl p-6 space-y-6">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div>
+                        <h4 className="text-lg font-black text-foreground uppercase tracking-widest">
+                          Razorpay AutoPay Webhook Secret
+                        </h4>
+                        <p className="text-xs text-foreground/50 mt-1">
+                          Paste the Webhook Secret from your Razorpay Dashboard to verify automatic month-end recurring charges.
+                        </p>
+                      </div>
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider border ${
+                          razorpayConfig?.hasWebhookSecret
+                            ? 'bg-green-500/15 text-green-400 border-green-500/30'
+                            : 'bg-yellow-500/15 text-yellow-400 border-yellow-500/30'
+                        }`}
+                      >
+                        {razorpayConfig?.hasWebhookSecret
+                          ? `Configured (${razorpayConfig.maskedWebhookSecret})`
+                          : 'Not Configured'}
+                      </span>
+                    </div>
+
+                    <div className="space-y-3">
+                      <label className="text-xs font-black uppercase tracking-[0.2em] text-foreground/40">
+                        Paste Razorpay Webhook Secret
+                      </label>
+                      <div className="flex flex-col sm:flex-row gap-3">
+                        <input
+                          type="password"
+                          value={webhookSecretInput}
+                          onChange={(e) => setWebhookSecretInput(e.target.value)}
+                          placeholder={razorpayConfig?.hasWebhookSecret ? 'Enter new secret to replace existing' : 'Paste your Razorpay Webhook Secret here'}
+                          className="flex-1 bg-foreground/5 border border-foreground/10 rounded-xl p-4 text-sm font-bold text-foreground focus:outline-none focus:border-gold transition-all"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleSaveWebhookSecret}
+                          disabled={savingWebhook}
+                          className="px-8 py-4 bg-gold-gradient text-black rounded-xl font-black uppercase text-[11px] tracking-widest shadow-xl shadow-gold/20 flex items-center justify-center gap-2 hover:scale-[1.02] transition-all disabled:opacity-50"
+                        >
+                          <Save size={16} /> {savingWebhook ? 'Saving...' : 'Save Secret'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-foreground/5 border border-foreground/10 rounded-2xl p-6 space-y-5">
+                    <h4 className="text-sm font-black text-gold uppercase tracking-widest">
+                      Webhook Setup Reference
+                    </h4>
+
+                    <div className="space-y-2">
+                      <label className="text-xs font-black uppercase tracking-[0.2em] text-foreground/40">Webhook URL</label>
+                      <div className="flex items-center gap-2 bg-foreground/5 border border-foreground/10 rounded-xl px-4 py-3">
+                        <code className="flex-1 text-xs sm:text-sm text-foreground break-all">
+                          https://kyroz-plus-backend.onrender.com/api/payments/webhook
+                        </code>
+                        <button
+                          type="button"
+                          onClick={() => handleCopy('url', 'https://kyroz-plus-backend.onrender.com/api/payments/webhook')}
+                          className="p-2 rounded-lg hover:bg-foreground/10 text-gold transition"
+                          title="Copy Webhook URL"
+                        >
+                          {copiedField === 'url' ? <Check size={16} /> : <Copy size={16} />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="text-xs font-black uppercase tracking-[0.2em] text-foreground/40">Env Variable Name (for Render / .env)</label>
+                      <div className="flex items-center gap-2 bg-foreground/5 border border-foreground/10 rounded-xl px-4 py-3">
+                        <code className="flex-1 text-xs sm:text-sm text-foreground">RAZORPAY_WEBHOOK_SECRET</code>
+                        <button
+                          type="button"
+                          onClick={() => handleCopy('env', 'RAZORPAY_WEBHOOK_SECRET')}
+                          className="p-2 rounded-lg hover:bg-foreground/10 text-gold transition"
+                          title="Copy Variable Name"
+                        >
+                          {copiedField === 'env' ? <Check size={16} /> : <Copy size={16} />}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab !== 'Pricing' && activeTab !== 'Razorpay AutoPay' && (
                 <div className="space-y-8">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div className="space-y-3">

@@ -264,10 +264,16 @@ export default function AccountPage() {
                 <p className="text-xl sm:text-2xl font-bold text-gold truncate">{user?.subscriptionPlan || 'KYROZ-PLUS STARTER'}</p>
                 {user?.subscriptionExpiryDate ? (
                   <p className="text-[11px] sm:text-xs text-foreground/50 mt-1">
-                    Expires: {new Date(user.subscriptionExpiryDate).toLocaleDateString()}
+                    {user?.autoRenew ? 'AutoPay Renews: ' : 'Expires: '}
+                    {new Date(user.subscriptionExpiryDate).toLocaleDateString()}
                   </p>
                 ) : (
                   <p className="text-[10px] sm:text-xs text-foreground/30 uppercase mt-1">Billed Monthly</p>
+                )}
+                {user?.autoRenew && (
+                  <span className="inline-block mt-1.5 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-green-500/15 text-green-400 border border-green-500/30">
+                    AutoPay Active
+                  </span>
                 )}
               </div>
               <div className="p-2.5 sm:p-3 bg-gold/10 rounded-xl sm:rounded-2xl text-gold shrink-0">
