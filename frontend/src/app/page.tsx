@@ -3,19 +3,19 @@ import Image from 'next/image';
 import { API_URL } from '@/lib/api';
 import { AlertCircle, IndianRupee, User, MessageSquare } from 'lucide-react';
 
-// Incremental Static Regeneration: cache page for 5 minutes, ultra-fast initial load
-export const revalidate = 300;
+// Always fetch live pricing configured by the Admin Dashboard
+export const dynamic = 'force-dynamic';
 
 async function getPricingConfig() {
   const defaultPricing = {
-    starter: { price: 999, discount: 0 },
-    growth: { price: 2999, discount: 0 },
-    scale: { price: 9999, discount: 0 }
+    starter: { price: 4999, discount: 50, finalPrice: 2499 },
+    growth: { price: 9999, discount: 50, finalPrice: 4999 },
+    scale: { price: 19999, discount: 50, finalPrice: 9999 }
   };
 
   try {
     const res = await fetch(`${API_URL}/api/admin/settings/pricing`, {
-      next: { revalidate: 300 },
+      cache: 'no-store',
       signal: AbortSignal.timeout(1500)
     });
     if (res.ok) {
@@ -58,8 +58,11 @@ export default async function Home() {
 
   const getFinalPrice = (plan: any) => {
     if (!plan) return 0;
-    if (plan.finalPrice !== undefined) return plan.finalPrice;
-    return Math.round((plan.price || 0) * (1 - (plan.discount || 0) / 100));
+    if (plan.finalPrice !== undefined && plan.finalPrice !== null) return plan.finalPrice;
+    if (plan.discount !== undefined && plan.discount > 0) {
+      return Math.round((plan.price || 0) * (1 - plan.discount / 100));
+    }
+    return plan.price || 0;
   };
 
   return (

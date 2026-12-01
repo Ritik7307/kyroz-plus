@@ -7,13 +7,19 @@ import { IndianRupee, Save, ArrowLeft } from 'lucide-react';
 
 export default function AdminPricingPage() {
   const router = useRouter();
-  const [pricing, setPricing] = useState({
-    starter: { price: 2499, discount: 0 },
-    growth: { price: 4999, discount: 0 },
-    scale: { price: 9999, discount: 0 }
+  const [pricing, setPricing] = useState<Record<'starter' | 'growth' | 'scale', { price: number; discount: number; finalPrice?: number }>>({
+    starter: { price: 4999, discount: 50, finalPrice: 2499 },
+    growth: { price: 9999, discount: 50, finalPrice: 4999 },
+    scale: { price: 19999, discount: 50, finalPrice: 9999 }
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+
+  const getFinalPrice = (plan: { price: number; discount: number; finalPrice?: number }) => {
+    if (plan.finalPrice !== undefined && plan.finalPrice !== null) return plan.finalPrice;
+    if (plan.discount > 0) return Math.round(plan.price * (1 - plan.discount / 100));
+    return plan.price || 0;
+  };
 
   useEffect(() => {
     const fetchPricing = async () => {
@@ -24,14 +30,14 @@ export default function AdminPricingPage() {
           return;
         }
 
-        const res = await fetch(`${API_URL}/api/admin/settings/pricing`);
+        const res = await fetch(`${API_URL}/api/admin/settings/pricing`, { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
           if (data) {
             setPricing({
-              starter: data.starter || data.basic || { price: 999, discount: 0 },
-              growth: data.growth || data.pro || { price: 2999, discount: 0 },
-              scale: data.scale || data.elite || { price: 9999, discount: 0 }
+              starter: data.starter || data.basic || { price: 4999, discount: 50, finalPrice: 2499 },
+              growth: data.growth || data.pro || { price: 9999, discount: 50, finalPrice: 4999 },
+              scale: data.scale || data.elite || { price: 19999, discount: 50, finalPrice: 9999 }
             });
           }
         }
@@ -70,14 +76,20 @@ export default function AdminPricingPage() {
     }
   };
 
-  const handleChange = (plan: 'starter' | 'growth' | 'scale', field: 'price' | 'discount', value: number) => {
-    setPricing(prev => ({
-      ...prev,
-      [plan]: {
-        ...prev[plan as keyof typeof prev],
-        [field]: value
+  const handleChange = (plan: 'starter' | 'growth' | 'scale', field: 'price' | 'discount' | 'finalPrice', value: number) => {
+    setPricing(prev => {
+      const current = prev[plan];
+      const updated = { ...current, [field]: value };
+      if (field === 'price' || field === 'discount') {
+        const p = field === 'price' ? value : updated.price;
+        const d = field === 'discount' ? value : updated.discount;
+        updated.finalPrice = d > 0 ? Math.round(p * (1 - d / 100)) : p;
       }
-    }));
+      return {
+        ...prev,
+        [plan]: updated
+      };
+    });
   };
 
   if (loading) {
@@ -123,11 +135,14 @@ export default function AdminPricingPage() {
                 />
               </div>
 
-              <div className="pt-4 border-t border-foreground/10 mt-4">
-                <p className="text-xs text-foreground/40 uppercase tracking-widest mb-1">Final Price</p>
-                <p className="text-2xl font-black text-green-600 dark:text-green-400">
-                  ₹{Math.round(pricing[plan].price * (1 - pricing[plan].discount / 100))}
-                </p>
+              <div className="pt-4 border-t border-foreground/10 mt-4 space-y-2">
+                <label className="text-xs text-foreground/40 uppercase tracking-widest block">Final Price (₹/mo)</label>
+                <input
+                  type="number"
+                  value={getFinalPrice(pricing[plan])}
+                  onChange={e => handleChange(plan, 'finalPrice', Number(e.target.value))}
+                  className="w-full bg-foreground/5 border border-foreground/10 rounded-xl px-4 py-3 text-2xl font-black text-green-600 dark:text-green-400 focus:border-gold outline-none"
+                />
               </div>
             </div>
           ))}

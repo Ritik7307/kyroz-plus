@@ -112,7 +112,7 @@ router.get('/settings/:key', async (req: Response | any, res: Response) => {
       const val = setting.value as any;
       const starter = val.starter || val.basic || { price: 2499, discount: 0 };
       const growth = val.growth || val.pro || { price: 4999, discount: 0 };
-      const scale = val.scale || val.elite || { price: 19999, discount: 50 };
+      const scale = val.scale || val.elite || { price: 9999, discount: 0 };
 
       // Return unified response accessible via both naming conventions
       return res.json({
@@ -138,9 +138,19 @@ router.put('/settings/:key', authenticateToken, isAdmin, async (req: AuthRequest
     let { value } = req.body;
 
     if (key === 'pricing' && value) {
-      const starter = value.starter || value.basic || { price: 4999, discount: 50 };
-      const growth = value.growth || value.pro || { price: 9999, discount: 50 };
-      const scale = value.scale || value.elite || { price: 19999, discount: 50 };
+      const computePlan = (p: any, fallback: any) => {
+        const src = p || fallback;
+        const price = Number(src.price) || 0;
+        const discount = Number(src.discount) || 0;
+        const finalPrice = src.finalPrice !== undefined && src.finalPrice !== null
+          ? Number(src.finalPrice)
+          : (discount > 0 ? Math.round(price * (1 - discount / 100)) : price);
+        return { price, discount, finalPrice };
+      };
+
+      const starter = computePlan(value.starter || value.basic, { price: 2499, discount: 0 });
+      const growth = computePlan(value.growth || value.pro, { price: 4999, discount: 0 });
+      const scale = computePlan(value.scale || value.elite, { price: 9999, discount: 0 });
 
       value = {
         starter,

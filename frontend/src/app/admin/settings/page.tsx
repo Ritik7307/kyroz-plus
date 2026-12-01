@@ -23,14 +23,14 @@ export default function AdminSettingsPage() {
   const [loading, setLoading] = useState(false);
   
   const [pricing, setPricing] = useState({
-    basic: { price: 999, discount: 0, finalPrice: 999 },
-    pro: { price: 2999, discount: 0, finalPrice: 2999 },
-    elite: { price: 4999, discount: 0, finalPrice: 4999 }
+    basic: { price: 4999, discount: 50, finalPrice: 2499 },
+    pro: { price: 9999, discount: 50, finalPrice: 4999 },
+    elite: { price: 19999, discount: 50, finalPrice: 9999 }
   });
 
 
   React.useEffect(() => {
-    fetch(`${API_URL}/api/admin/settings/pricing`)
+    fetch(`${API_URL}/api/admin/settings/pricing`, { cache: 'no-store' })
       .then(res => {
         if (!res.ok) {
           if (res.status === 404) return null; // Setting not saved yet
@@ -39,8 +39,12 @@ export default function AdminSettingsPage() {
         return res.json();
       })
       .then(data => {
-        if (data && data.basic) {
-          setPricing(data);
+        if (data) {
+          setPricing({
+            basic: data.basic || data.starter || { price: 4999, discount: 50, finalPrice: 2499 },
+            pro: data.pro || data.growth || { price: 9999, discount: 50, finalPrice: 4999 },
+            elite: data.elite || data.scale || { price: 19999, discount: 50, finalPrice: 9999 }
+          });
         }
       })
       .catch(err => console.error('Failed to load pricing:', err));

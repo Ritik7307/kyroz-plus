@@ -59,9 +59,16 @@ export const createOrder = async (req: AuthRequest, res: Response): Promise<void
         else if (plan === 'Scale') planObj = val.scale || val.elite;
 
         if (planObj && planObj.price) {
-          const discount = planObj.discount || 0;
-          const finalPrice = Math.round(planObj.price * (1 - discount / 100));
-          amount = finalPrice * 100;
+          if (planObj.finalPrice !== undefined && planObj.finalPrice !== null) {
+            amount = Math.round(Number(planObj.finalPrice)) * 100;
+          } else {
+            const discount = Number(planObj.discount) || 0;
+            if (discount > 0) {
+              amount = Math.round(planObj.price * (1 - discount / 100)) * 100;
+            } else {
+              amount = Math.round(planObj.price) * 100;
+            }
+          }
         }
       }
     } catch (priceErr) {
