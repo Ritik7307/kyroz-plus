@@ -528,19 +528,14 @@ export default async function Home() {
                   <li className="flex items-start gap-3 text-sm text-white font-medium">
                     <span className="text-[#d4af37]">✓</span> Everything in Premium
                   </li>
-                  {['Multi-Outlet Dashboard', 'Marketing Engine'].map(feature => (
+                  {['Multi-Outlet Dashboard', 'Marketing Engine', 'Advanced Business Intelligence', 'Premium AI Restaurant Consultant'].map(feature => (
                     <li key={feature} className="flex items-start gap-3 text-sm text-gray-300">
                       <span className="text-[#d4af37]">✓</span> {feature}
                     </li>
                   ))}
-                  {['Advanced Business Intelligence', 'Premium AI Restaurant Consultant'].map(feature => (
-                    <li key={feature} className="flex items-start gap-3 text-sm text-gray-400">
-                      <span className="text-gray-500 text-xs mt-0.5 border border-gray-600 rounded px-1">SOON</span> {feature}
-                    </li>
-                  ))}
                 </ul>
               </div>
-              <div className="w-full block text-center py-3 rounded-xl border border-[#333] text-gray-500 font-bold cursor-not-allowed">Coming Soon</div>
+              <Link href="/signup" className="w-full block text-center py-3 rounded-xl border border-[#333] hover:bg-[#222] transition font-medium">Get Scale</Link>
             </div>
           </div>
 

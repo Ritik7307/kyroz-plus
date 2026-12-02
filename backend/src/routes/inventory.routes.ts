@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { getInventory, updateInventoryItem, deleteInventoryItem, notifyAdminAboutStock, uploadInventoryConfig, updateStock, addPurchaseEntry, addProductionEntry } from '../controllers/inventory.controller';
 import { injectSops } from '../controllers/sopInject.controller';
 import { injectBiryani } from '../controllers/biryaniInject.controller';
-import { authenticateToken } from '../middleware/auth.middleware';
+import { authenticateToken, isAdmin } from '../middleware/auth.middleware';
 import multer from 'multer';
 import User from '../models/User';
 import Dish from '../models/Dish';
@@ -21,7 +21,7 @@ router.post('/purchase', authenticateToken, addPurchaseEntry);
 router.post('/produce', authenticateToken, addProductionEntry);
 router.post('/inject-sops', authenticateToken, injectSops);
 router.post('/inject-biryani', authenticateToken, injectBiryani);
-router.get('/debug', async (req, res) => {
+router.get('/debug', authenticateToken, isAdmin, async (req, res) => {
   const allUsers = await User.find({}, 'email _id');
   const debugInfo: any = {};
   for (const u of allUsers) {

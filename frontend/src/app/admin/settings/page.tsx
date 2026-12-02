@@ -39,6 +39,8 @@ export default function AdminSettingsPage() {
   } | null>(null);
   const [savingWebhook, setSavingWebhook] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [adminSubs, setAdminSubs] = useState<any[]>([]);
+  const [refundingId, setRefundingId] = useState<string | null>(null);
 
 
   React.useEffect(() => {
@@ -72,9 +74,73 @@ export default function AdminSettingsPage() {
           if (cfg) setRazorpayConfig(cfg);
         })
         .catch(err => console.error('Failed to load Razorpay config:', err));
+
+      fetch(`${API_URL}/api/payments/admin/subscriptions`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store'
+      })
+        .then(res => (res.ok ? res.json() : []))
+        .then(list => {
+          if (Array.isArray(list)) setAdminSubs(list);
+        })
+        .catch(err => console.error('Failed to load subscriptions:', err));
     }
 
   }, []);
+
+  const handleIssueRefund = async (sub: any) => {
+    const defaultAmt = sub.amount || 0;
+    const amtInput = prompt(
+      `Issue Razorpay Refund for ${sub.userId?.email || 'User'} (${sub.plan} Plan).\nEnter refund amount in ₹ (max ₹${defaultAmt}):`,
+      String(defaultAmt)
+    );
+    if (!amtInput) return;
+    const amountInInr = Number(amtInput);
+    if (!amountInInr || amountInInr <= 0) {
+      alert('Invalid refund amount.');
+      return;
+    }
+
+    const reason = prompt('Refund reason (optional):', sub.refundReason || 'Admin approved refund') || 'Admin approved refund';
+    if (!confirm(`Confirm Razorpay refund of ₹${amountInInr} for Payment ID ${sub.razorpayPaymentId}? This will also cancel their subscription access.`)) {
+      return;
+    }
+
+    try {
+      setRefundingId(sub._id);
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API_URL}/api/payments/admin/refund`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          subscriptionRecordId: sub._id,
+          amountInInr,
+          reason
+        })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert(data.message || 'Refund initiated!');
+        setAdminSubs(prev =>
+          prev.map(item =>
+            item._id === sub._id
+              ? { ...item, refundStatus: data.refundStatus, refundId: data.refundId, refundAmount: data.refundAmount, status: 'cancelled' }
+              : item
+          )
+        );
+      } else {
+        alert(data.error || 'Refund failed');
+      }
+    } catch (err) {
+      console.error('Error issuing refund:', err);
+      alert('Error issuing refund');
+    } finally {
+      setRefundingId(null);
+    }
+  };
 
   const handleSaveWebhookSecret = async () => {
     if (!webhookSecretInput.trim()) {
@@ -365,6 +431,94 @@ export default function AdminSettingsPage() {
                         </button>
                       </div>
                     </div>
+                  </div>
+
+                  {/* Subscriptions & Refund Management */}
+                  <div className="bg-foreground/5 border border-foreground/10 rounded-2xl p-6 space-y-5">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h4 className="text-sm font-black text-gold uppercase tracking-widest">
+                          Subscriptions & Refunds
+                        </h4>
+                        <p className="text-xs text-foreground/40 mt-1">
+                          Issue Razorpay refunds directly and review customer refund requests.
+                        </p>
+                      </div>
+                      <span className="text-xs font-bold text-foreground/50">{adminSubs.length} Records</span>
+                    </div>
+
+                    {adminSubs.length === 0 ? (
+                      <p className="text-xs text-foreground/40 py-4">No paid Razorpay subscription records yet.</p>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left text-xs">
+                          <thead>
+                            <tr className="border-b border-foreground/10 text-foreground/40 uppercase tracking-wider">
+                              <th className="py-3 pr-4">Customer</th>
+                              <th className="py-3 pr-4">Plan / Amount</th>
+                              <th className="py-3 pr-4">Mode</th>
+                              <th className="py-3 pr-4">Payment ID</th>
+                              <th className="py-3 pr-4">Refund</th>
+                              <th className="py-3 text-right">Action</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-foreground/5">
+                            {adminSubs.map((sub) => (
+                              <tr key={sub._id}>
+                                <td className="py-3 pr-4">
+                                  <div className="font-bold text-foreground">{sub.userId?.shopName || sub.userId?.name || 'User'}</div>
+                                  <div className="text-foreground/40">{sub.userId?.email}</div>
+                                </td>
+                                <td className="py-3 pr-4">
+                                  <span className="font-bold text-gold">{sub.plan}</span>
+                                  {sub.amount ? <span className="text-foreground/60"> • ₹{sub.amount}</span> : null}
+                                </td>
+                                <td className="py-3 pr-4 uppercase font-bold text-foreground/70">
+                                  {sub.billingMode === 'autopay' ? 'AutoPay' : 'One-Time'}
+                                </td>
+                                <td className="py-3 pr-4 font-mono text-[11px] text-foreground/60">
+                                  {sub.razorpayPaymentId}
+                                </td>
+                                <td className="py-3 pr-4">
+                                  {sub.refundStatus === 'processed' ? (
+                                    <span className="px-2 py-0.5 rounded-full bg-green-500/15 text-green-400 font-bold">
+                                      Refunded ₹{sub.refundAmount}
+                                    </span>
+                                  ) : sub.refundStatus === 'requested' ? (
+                                    <div>
+                                      <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 font-bold">
+                                        Requested
+                                      </span>
+                                      {sub.refundReason && (
+                                        <p className="text-[11px] text-foreground/40 mt-1 max-w-[180px] truncate" title={sub.refundReason}>
+                                          {sub.refundReason}
+                                        </p>
+                                      )}
+                                    </div>
+                                  ) : (
+                                    <span className="text-foreground/30">—</span>
+                                  )}
+                                </td>
+                                <td className="py-3 text-right">
+                                  {sub.refundStatus !== 'processed' ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleIssueRefund(sub)}
+                                      disabled={refundingId === sub._id}
+                                      className="px-3 py-1.5 rounded-lg bg-red-500/15 text-red-400 border border-red-500/30 font-bold hover:bg-red-500/25 transition disabled:opacity-50"
+                                    >
+                                      {refundingId === sub._id ? 'Refunding...' : 'Issue Refund'}
+                                    </button>
+                                  ) : (
+                                    <span className="text-[11px] font-mono text-foreground/40">{sub.refundId}</span>
+                                  )}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}

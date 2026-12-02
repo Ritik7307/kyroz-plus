@@ -5,7 +5,7 @@ import { authenticateToken } from '../middleware/auth.middleware';
 const router = express.Router();
 
 // General offline sync endpoint
-router.post('/', processSyncQueueTask);
+router.post('/', authenticateToken, processSyncQueueTask);
 
 // RxDB Replication endpoints
 router.post('/pull', authenticateToken, pullKots);

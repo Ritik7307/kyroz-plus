@@ -154,13 +154,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     { name: 'SOP Packets', path: '/dashboard/packets', id: 'packets', icon: Package },
     { name: 'Sales History', path: '/dashboard/history', id: 'history', icon: TrendingUp },
     { name: 'Chef AI', path: '/dashboard/ai', id: 'ai', icon: MessageSquare },
-    { name: 'Business AI', path: '/dashboard/business-ai', id: 'business-ai', icon: MessageSquare },
     { name: 'Costing Master', path: '/dashboard/costing', id: 'costing', icon: IndianRupee },
     { name: 'Wastage Master', path: '/dashboard/wastage', id: 'wastage', icon: Trash2 },
-    { name: 'Marketing CRM', path: '/dashboard/marketing', id: 'marketing', ownerOnly: true, icon: Users },
     { name: 'Customers', path: '/dashboard/customers', id: 'customers', icon: Users },
     { name: 'Manage Team', path: '/dashboard/team', id: 'team', ownerOnly: true, icon: Users },
-    { name: 'Elite Multi-Outlet', path: '/dashboard/elite', id: 'elite', icon: Crown },
     { name: 'Premium Intelligence', path: '/dashboard/premium', id: 'premium', icon: Crown },
     { name: 'Account Settings', path: '/dashboard/account', id: 'account', icon: User },
   ];

@@ -506,21 +506,49 @@ export const verifyPayment = async (req: AuthRequest, res: Response): Promise<vo
       return;
     }
 
-    const priceInInr = await getPlanPriceInInr(plan);
+    // Prevent payment replay across different user accounts
+    const paymentClaimedByOther = await Subscription.findOne({
+      $or: [{ razorpayPaymentId: razorpay_payment_id }, { processedPaymentIds: razorpay_payment_id }],
+      userId: { $ne: user._id }
+    });
+    if (paymentClaimedByOther) {
+      res.status(403).json({ error: 'Payment already associated with another account' });
+      return;
+    }
 
     if (razorpay_subscription_id) {
-      let subDetails: any = null;
-      if (razorpay) {
-        try {
-          subDetails = await razorpay.subscriptions.fetch(razorpay_subscription_id);
-        } catch (fetchErr) {
-          console.warn('[PAYMENT] Could not fetch subscription details from Razorpay during verify:', fetchErr);
-        }
+      if (!razorpay) {
+        res.status(500).json({ error: 'Razorpay is not configured on the server.' });
+        return;
       }
+
+      const subDetails: any = await razorpay.subscriptions.fetch(razorpay_subscription_id);
+      if (!subDetails || !subDetails.id) {
+        res.status(400).json({ error: 'Unable to verify subscription with Razorpay' });
+        return;
+      }
+
+      const dbSub = await Subscription.findOne({ razorpaySubscriptionId: razorpay_subscription_id });
+      const ownerId = subDetails.notes?.userId || dbSub?.userId?.toString();
+      if (ownerId && ownerId !== user._id.toString()) {
+        res.status(403).json({ error: 'Subscription does not belong to the authenticated user' });
+        return;
+      }
+
+      if (!['authenticated', 'active'].includes(subDetails.status)) {
+        res.status(400).json({ error: `Subscription payment is not active yet (status: ${subDetails.status})` });
+        return;
+      }
+
+      // Derive plan strictly from server/Razorpay metadata rather than trusting client body
+      const verifiedPlan: PlanType = isValidPlan(subDetails.notes?.plan)
+        ? subDetails.notes.plan
+        : (dbSub && isValidPlan(dbSub.plan) ? dbSub.plan : plan);
+      const priceInInr = await getPlanPriceInInr(verifiedPlan);
 
       await activateUserSubscription({
         user,
-        plan,
+        plan: verifiedPlan,
         paymentId: razorpay_payment_id,
         subscriptionId: razorpay_subscription_id,
         planId: subDetails?.plan_id,
@@ -535,13 +563,44 @@ export const verifyPayment = async (req: AuthRequest, res: Response): Promise<vo
         isRenewal: false
       });
     } else {
+      if (!razorpay) {
+        res.status(500).json({ error: 'Razorpay is not configured on the server.' });
+        return;
+      }
+
+      const orderDetails: any = await razorpay.orders.fetch(razorpay_order_id);
+      if (!orderDetails || !orderDetails.id) {
+        res.status(400).json({ error: 'Unable to verify order with Razorpay' });
+        return;
+      }
+
+      if (orderDetails.notes?.userId && orderDetails.notes.userId !== user._id.toString()) {
+        res.status(403).json({ error: 'Order does not belong to the authenticated user' });
+        return;
+      }
+
+      if (orderDetails.status !== 'paid') {
+        res.status(400).json({ error: 'Order payment is not completed' });
+        return;
+      }
+
+      // Derive plan strictly from Razorpay order notes so client cannot tamper with plan
+      const verifiedPlan: PlanType = isValidPlan(orderDetails.notes?.plan)
+        ? orderDetails.notes.plan
+        : plan;
+      const expectedInr = await getPlanPriceInInr(verifiedPlan);
+      if (Number(orderDetails.amount_paid || orderDetails.amount || 0) < expectedInr * 100) {
+        res.status(400).json({ error: 'Paid amount does not match selected plan price' });
+        return;
+      }
+
       await activateUserSubscription({
         user,
-        plan,
+        plan: verifiedPlan,
         paymentId: razorpay_payment_id,
         orderId: razorpay_order_id,
         isAutoPay: false,
-        amountInInr: priceInInr,
+        amountInInr: Math.round(Number(orderDetails.amount) / 100),
         isRenewal: false
       });
     }
@@ -621,8 +680,47 @@ export const handleRazorpayWebhook = async (req: Request, res: Response): Promis
     const eventName: string = event?.event || '';
     const subEntity = event?.payload?.subscription?.entity;
     const payEntity = event?.payload?.payment?.entity;
+    const refundEntity = event?.payload?.refund?.entity;
 
-    console.log(`[WEBHOOK] Received Razorpay event: ${eventName} | subId: ${subEntity?.id || 'N/A'}`);
+    console.log(`[WEBHOOK] Received Razorpay event: ${eventName} | subId: ${subEntity?.id || 'N/A'} | refundId: ${refundEntity?.id || 'N/A'}`);
+
+    // Handle Refund Webhook Events (`refund.created`, `refund.processed`, `refund.failed`)
+    if (eventName.startsWith('refund.') && refundEntity?.payment_id) {
+      const subDoc = await Subscription.findOne({
+        $or: [
+          { razorpayPaymentId: refundEntity.payment_id },
+          { processedPaymentIds: refundEntity.payment_id }
+        ]
+      });
+
+      if (subDoc) {
+        const mappedRefundStatus =
+          eventName === 'refund.processed'
+            ? 'processed'
+            : eventName === 'refund.failed'
+              ? 'failed'
+              : 'requested';
+
+        subDoc.refundId = refundEntity.id;
+        subDoc.refundStatus = mappedRefundStatus;
+        if (refundEntity.amount) {
+          subDoc.refundAmount = Math.round(Number(refundEntity.amount) / 100);
+        }
+        if (mappedRefundStatus === 'processed') {
+          subDoc.refundedAt = new Date();
+          subDoc.status = 'cancelled';
+          await User.findByIdAndUpdate(subDoc.userId, {
+            subscriptionPlan: 'None',
+            autoRenew: false,
+            subscriptionStatus: 'cancelled'
+          });
+        }
+        await subDoc.save();
+      }
+
+      res.status(200).json({ status: 'ok' });
+      return;
+    }
 
     if (!subEntity || !subEntity.id) {
       res.status(200).json({ status: 'ignored', reason: 'No subscription entity' });
@@ -816,7 +914,10 @@ export const getSubscriptionStatus = async (req: AuthRequest, res: Response): Pr
       autoRenew: user.autoRenew || false,
       nextChargeAt: subRecord?.nextChargeAt || user.subscriptionExpiryDate || null,
       paidCount: subRecord?.paidCount || 0,
-      billingMode: subRecord?.billingMode || (user.autoRenew ? 'autopay' : 'one_time')
+      billingMode: subRecord?.billingMode || (user.autoRenew ? 'autopay' : 'one_time'),
+      refundStatus: subRecord?.refundStatus || 'none',
+      refundId: subRecord?.refundId || null,
+      refundAmount: subRecord?.refundAmount || null
     });
   } catch (error) {
     console.error('Error fetching subscription status:', error);
@@ -880,6 +981,181 @@ export const cancelSubscription = async (req: AuthRequest, res: Response): Promi
   } catch (error: any) {
     console.error('Error cancelling subscription:', error);
     const errMsg = error?.error?.description || error?.message || 'Failed to cancel AutoPay subscription';
+    res.status(500).json({ error: errMsg });
+  }
+};
+
+// User submits a refund request for their latest paid subscription
+export const requestRefund = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const userId = req.user?.userId;
+    const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim().slice(0, 500) : 'Requested by customer';
+
+    const sub = await Subscription.findOne({
+      userId,
+      razorpayPaymentId: { $exists: true, $ne: '' },
+      refundStatus: { $ne: 'processed' }
+    }).sort({ createdAt: -1 });
+
+    if (!sub) {
+      res.status(404).json({ error: 'No refundable payment found for your account.' });
+      return;
+    }
+
+    if (sub.refundStatus === 'requested') {
+      res.status(400).json({ error: 'A refund request is already pending review for this payment.' });
+      return;
+    }
+
+    sub.refundStatus = 'requested';
+    sub.refundReason = reason || 'Requested by customer';
+    sub.refundRequestedAt = new Date();
+    await sub.save();
+
+    await Notification.create({
+      userId,
+      title: 'Refund Request Received',
+      message: `Your refund request for KYROZ-PLUS ${sub.plan} Plan (Payment ID: ${sub.razorpayPaymentId}) has been submitted for admin review.`,
+      type: 'info',
+      category: 'subscription'
+    }).catch(console.error);
+
+    // Notify all admin users in-app
+    const admins = await User.find({ role: 'admin' }).select('_id');
+    if (admins.length > 0) {
+      await Notification.insertMany(
+        admins.map((a) => ({
+          userId: a._id,
+          title: 'New Refund Request 💸',
+          message: `Refund requested for ${sub.plan} Plan (₹${sub.amount || 'N/A'}, Payment: ${sub.razorpayPaymentId}). Reason: ${sub.refundReason}`,
+          type: 'warning',
+          category: 'admin'
+        }))
+      ).catch(console.error);
+    }
+
+    res.status(200).json({
+      message: 'Refund request submitted successfully. Our team will process it shortly.',
+      refundStatus: 'requested',
+      paymentId: sub.razorpayPaymentId
+    });
+  } catch (error) {
+    console.error('Error requesting refund:', error);
+    res.status(500).json({ error: 'Failed to submit refund request' });
+  }
+};
+
+// Admin-only: List recent subscriptions & refund requests
+export const getAdminSubscriptions = async (_req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const subs = await Subscription.find({ razorpayPaymentId: { $exists: true, $ne: '' } })
+      .populate('userId', 'name email phone shopName subscriptionPlan autoRenew')
+      .sort({ updatedAt: -1 })
+      .limit(100)
+      .lean();
+
+    res.status(200).json(subs);
+  } catch (error) {
+    console.error('Error listing subscriptions for admin:', error);
+    res.status(500).json({ error: 'Failed to fetch subscriptions' });
+  }
+};
+
+// Admin-only: Execute Razorpay Refund via Code & Revoke Access
+export const issueRefund = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    if (!razorpay) {
+      res.status(500).json({ error: 'Razorpay is not configured on the server.' });
+      return;
+    }
+
+    const { subscriptionRecordId, amountInInr, reason, speed } = req.body;
+    if (!subscriptionRecordId) {
+      res.status(400).json({ error: 'subscriptionRecordId is required' });
+      return;
+    }
+
+    const sub = await Subscription.findById(subscriptionRecordId);
+    if (!sub || !sub.razorpayPaymentId) {
+      res.status(404).json({ error: 'Subscription payment record not found' });
+      return;
+    }
+
+    if (sub.refundStatus === 'processed') {
+      res.status(400).json({ error: 'This payment has already been refunded.' });
+      return;
+    }
+
+    const refundInr = amountInInr !== undefined && Number(amountInInr) > 0
+      ? Math.round(Number(amountInInr))
+      : (sub.amount || DEFAULT_PLAN_PRICES_INR[sub.plan as PlanType] || 0);
+
+    if (refundInr <= 0) {
+      res.status(400).json({ error: 'Invalid refund amount' });
+      return;
+    }
+
+    const refundParams: any = {
+      amount: refundInr * 100,
+      speed: speed === 'optimum' ? 'optimum' : 'normal',
+      notes: {
+        reason: reason || sub.refundReason || 'Admin approved refund',
+        userId: sub.userId.toString(),
+        adminId: req.user?.userId || ''
+      }
+    };
+
+    const refund: any = await razorpay.payments.refund(sub.razorpayPaymentId, refundParams);
+
+    // Cancel any linked AutoPay subscription immediately so user is never charged again
+    if (sub.billingMode === 'autopay' && sub.razorpaySubscriptionId) {
+      try {
+        await razorpay.subscriptions.cancel(sub.razorpaySubscriptionId, false);
+      } catch (cancelErr) {
+        console.warn('[REFUND] Subscription already cancelled or ended:', cancelErr);
+      }
+    }
+
+    sub.refundId = refund.id;
+    sub.refundStatus = refund.status === 'processed' ? 'processed' : 'requested';
+    sub.refundAmount = refundInr;
+    sub.refundReason = reason || sub.refundReason || 'Admin approved refund';
+    sub.refundedAt = new Date();
+    sub.status = 'cancelled';
+    await sub.save();
+
+    const user = await User.findById(sub.userId);
+    if (user) {
+      user.subscriptionPlan = 'None';
+      user.autoRenew = false;
+      user.subscriptionStatus = 'cancelled';
+      await user.save();
+
+      await Notification.create({
+        userId: user._id,
+        title: 'Refund Initiated 💸',
+        message: `A refund of ₹${refundInr} (Refund ID: ${refund.id}) has been initiated for your KYROZ-PLUS ${sub.plan} Plan and will reflect in 5-7 business days.`,
+        type: 'info',
+        category: 'subscription'
+      }).catch(console.error);
+
+      if (user.phone) {
+        sendWhatsAppMessage(
+          user.phone,
+          `Dear ${user.shopName || user.name || 'Restaurant Owner'},\n\n💸 A refund of *₹${refundInr}* (Refund ID: ${refund.id}) has been initiated for your KYROZ+ *${sub.plan} Plan*.\n\nThe amount will be credited to your original payment method within 5–7 business days, and AutoPay has been stopped.\n\n— The KYROZ+ Team`
+        ).catch(console.error);
+      }
+    }
+
+    res.status(200).json({
+      message: `Refund of ₹${refundInr} initiated successfully (ID: ${refund.id}).`,
+      refundId: refund.id,
+      refundStatus: sub.refundStatus,
+      refundAmount: refundInr
+    });
+  } catch (error: any) {
+    console.error('Error issuing Razorpay refund:', error);
+    const errMsg = error?.error?.description || error?.message || 'Failed to issue refund';
     res.status(500).json({ error: errMsg });
   }
 };

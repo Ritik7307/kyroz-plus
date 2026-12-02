@@ -14,36 +14,21 @@ router.post('/sync-sheets', authenticateToken, isAdmin, async (req: AuthRequest,
   await syncLeadRemarks(req as any, res as any);
 });
 
-// Get all users (Admin or Manager)
-router.get('/users', authenticateToken, async (req: AuthRequest, res: Response) => {
+// Get all users (Admin ONLY)
+router.get('/users', authenticateToken, isAdmin, async (_req: AuthRequest, res: Response) => {
   try {
-    // Only Admin or Manager can see users
-    if (req.user?.role !== 'admin' && req.user?.role !== 'manager') {
-      return res.status(403).json({ error: 'Unauthorized' });
-    }
-    const users = await User.find().select('-otpHash').sort({ createdAt: -1 });
+    const users = await User.find().select('-otpHash -password -premiumPasswordHash').sort({ createdAt: -1 });
     res.json(users);
   } catch (err) {
     res.status(500).json({ error: 'Server error fetching users' });
   }
 });
 
-// Update user role
-router.put('/users/:id/role', authenticateToken, async (req: AuthRequest, res: Response) => {
+// Update user role (Admin ONLY)
+router.put('/users/:id/role', authenticateToken, isAdmin, async (req: AuthRequest, res: Response) => {
   try {
     const { role } = req.body;
     const currentUserId = req.user?.userId;
-    const currentUserRole = req.user?.role;
-
-    // Only Admin or Manager can change roles
-    if (currentUserRole !== 'admin' && currentUserRole !== 'manager') {
-      return res.status(403).json({ error: 'Unauthorized' });
-    }
-
-    // Safety: Managers cannot promote to Admin
-    if (currentUserRole === 'manager' && role === 'admin') {
-      return res.status(403).json({ error: 'Managers cannot assign Admin role' });
-    }
 
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ error: 'User not found' });
@@ -148,10 +133,12 @@ router.put('/razorpay-config', authenticateToken, isAdmin, async (req: AuthReque
   }
 });
 
-// Get global settings (specifically pricing) - PUBLIC ROUTE (for main website)
+const PUBLIC_SETTING_KEYS = new Set(['pricing', 'costing_master', 'sop_categories']);
+
+// Get global settings (strictly whitelisted UI keys only; all others forbidden publicly)
 router.get('/settings/:key', async (req: Response | any, res: Response) => {
   try {
-    if (req.params.key === 'razorpay_config' || req.params.key === 'razorpay_plans') {
+    if (!PUBLIC_SETTING_KEYS.has(req.params.key)) {
       return res.status(403).json({ error: 'Forbidden' });
     }
 

@@ -18,6 +18,12 @@ export interface ISubscription extends Document {
   endDate: Date;
   nextChargeAt?: Date;
   shortUrl?: string;
+  refundId?: string;
+  refundStatus?: 'none' | 'requested' | 'processed' | 'failed';
+  refundAmount?: number;
+  refundReason?: string;
+  refundRequestedAt?: Date;
+  refundedAt?: Date;
 }
 
 const SubscriptionSchema: Schema = new Schema(
@@ -43,6 +49,12 @@ const SubscriptionSchema: Schema = new Schema(
     endDate: { type: Date, required: true },
     nextChargeAt: { type: Date },
     shortUrl: { type: String },
+    refundId: { type: String },
+    refundStatus: { type: String, enum: ['none', 'requested', 'processed', 'failed'], default: 'none' },
+    refundAmount: { type: Number },
+    refundReason: { type: String },
+    refundRequestedAt: { type: Date },
+    refundedAt: { type: Date },
   },
   { timestamps: true }
 );

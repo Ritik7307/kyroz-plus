@@ -14,8 +14,11 @@ import {
   QrCode,
   Upload,
   Phone,
-  Loader2
+  Loader2,
+  Trash2,
+  AlertTriangle
 } from 'lucide-react';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { API_URL } from '@/lib/api';
@@ -35,6 +38,10 @@ export default function AccountPage() {
     paymentQrCode: ''
   });
   const [isUploading, setIsUploading] = useState(false);
+  const [deleteStep, setDeleteStep] = useState<0 | 1 | 2>(0);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deleteAcknowledge, setDeleteAcknowledge] = useState(false);
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
 
   useEffect(() => {
     fetchUser();
@@ -111,6 +118,39 @@ export default function AccountPage() {
       }
     } catch (err) {
       console.error('Update failed');
+    }
+  };
+
+  const handlePermanentDelete = async () => {
+    if (deleteConfirmText.trim().toUpperCase() !== 'DELETE' || !deleteAcknowledge) {
+      return;
+    }
+
+    setIsDeletingAccount(true);
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API_URL}/api/auth/delete-account`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ confirmationText: 'DELETE' })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        localStorage.clear();
+        sessionStorage.clear();
+        alert(data.message || 'Your account and data have been permanently deleted.');
+        router.push('/');
+      } else {
+        alert(data.error || 'Failed to delete account data.');
+      }
+    } catch (err) {
+      console.error('Account deletion error:', err);
+      alert('Network error while deleting account data. Please try again.');
+    } finally {
+      setIsDeletingAccount(false);
     }
   };
 
@@ -325,9 +365,143 @@ export default function AccountPage() {
               <Bell size={14} className="text-foreground/20 group-hover:text-gold transition-colors" />
             </div>
           </div>
+
+          {user?.role !== 'admin' && (
+            <div id="delete-data" className="bg-red-500/5 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-red-500/20 space-y-3">
+              <div className="flex items-center gap-2 text-red-400">
+                <Trash2 size={16} />
+                <h4 className="text-[10px] sm:text-xs font-bold uppercase tracking-widest">
+                  Privacy &amp; Data Erasure (DPDP Act 2023)
+                </h4>
+              </div>
+              <p className="text-xs text-foreground/60 leading-relaxed">
+                You have the right to erase your personal &amp; restaurant data directly from our database and cancel any active AutoPay subscription. Read our{' '}
+                <Link href="/privacy-policy" className="text-gold underline">Privacy Policy</Link>.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setDeleteConfirmText('');
+                  setDeleteAcknowledge(false);
+                  setDeleteStep(1);
+                }}
+                className="w-full py-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 font-bold text-xs uppercase tracking-wider transition"
+              >
+                Delete My Data Permanently
+              </button>
+            </div>
+          )}
         </div>
 
       </div>
+
+      {/* DPDP DATA DELETION — CONFIRMATION STEP 1 */}
+      {deleteStep === 1 && (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-card border border-red-500/40 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-5"
+          >
+            <div className="flex items-center gap-3 text-red-400">
+              <AlertTriangle size={24} />
+              <h3 className="text-lg font-black uppercase tracking-wide">Confirm Data Deletion (1/2)</h3>
+            </div>
+            <p className="text-sm text-foreground/80 leading-relaxed">
+              Are you sure you want to delete your account and erase all stored data directly from our database? This will permanently delete:
+            </p>
+            <ul className="list-disc list-inside text-xs text-foreground/60 space-y-1.5 pl-1">
+              <li>Your profile, email, phone, shop details, and active sessions</li>
+              <li>Any staff accounts or branch locations created under your account</li>
+              <li>All dishes, recipes, inventory, SOPs, orders, KOTs, and customer CRM records</li>
+              <li>Your active Razorpay Monthly AutoPay subscription (cancelled immediately)</li>
+            </ul>
+            <div className="flex gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteStep(0)}
+                className="flex-1 py-3 rounded-xl font-bold text-xs uppercase tracking-wider border border-border text-foreground/70 hover:bg-foreground/5 transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => setDeleteStep(2)}
+                className="flex-1 py-3 rounded-xl font-black text-xs uppercase tracking-wider bg-red-600 hover:bg-red-500 text-white transition"
+              >
+                Continue (Step 2)
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      )}
+
+      {/* DPDP DATA DELETION — CONFIRMATION STEP 2 (FINAL) */}
+      {deleteStep === 2 && (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-card border-2 border-red-500 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-5"
+          >
+            <div className="flex items-center gap-3 text-red-500">
+              <Trash2 size={24} />
+              <h3 className="text-lg font-black uppercase tracking-wide">Final Confirmation (2/2)</h3>
+            </div>
+            <p className="text-xs text-foreground/70 leading-relaxed">
+              This action is <strong>irreversible</strong> and will immediately wipe all your records from our database.
+            </p>
+
+            <div className="space-y-2">
+              <label className="text-[11px] font-black uppercase tracking-wider text-foreground/60 block">
+                Type <span className="text-red-400">DELETE</span> to confirm
+              </label>
+              <input
+                type="text"
+                value={deleteConfirmText}
+                onChange={(e) => setDeleteConfirmText(e.target.value)}
+                placeholder="Type DELETE"
+                className="w-full bg-foreground/5 border border-red-500/40 rounded-xl px-4 py-3 text-sm font-bold text-foreground focus:outline-none focus:border-red-500"
+              />
+            </div>
+
+            <label className="flex items-start gap-3 text-xs text-foreground/70 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={deleteAcknowledge}
+                onChange={(e) => setDeleteAcknowledge(e.target.checked)}
+                className="mt-0.5 accent-red-500 w-4 h-4 shrink-0"
+              />
+              <span>
+                I confirm twice that I want my account and all personal/business data permanently deleted from KYROZ-PLUS.
+              </span>
+            </label>
+
+            <div className="flex gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteStep(0)}
+                disabled={isDeletingAccount}
+                className="flex-1 py-3 rounded-xl font-bold text-xs uppercase tracking-wider border border-border text-foreground/70 hover:bg-foreground/5 transition disabled:opacity-50"
+              >
+                Keep Account
+              </button>
+              <button
+                type="button"
+                disabled={
+                  isDeletingAccount ||
+                  deleteConfirmText.trim().toUpperCase() !== 'DELETE' ||
+                  !deleteAcknowledge
+                }
+                onClick={handlePermanentDelete}
+                className="flex-[1.4] py-3 rounded-xl font-black text-xs uppercase tracking-wider bg-red-600 hover:bg-red-500 text-white transition disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                {isDeletingAccount ? 'Deleting...' : 'Permanently Delete Data'}
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      )}
 
       {/* EDIT MODAL */}
       {isEditing && (

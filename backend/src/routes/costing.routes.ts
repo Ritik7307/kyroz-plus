@@ -1,6 +1,6 @@
 import express from 'express';
 import { getDishCosting, updateIngredientPrice, updateDishRecipe, updateBulkRecipes, deleteDishRecipe } from '../controllers/costing.controller';
-import { authenticateToken } from '../middleware/auth.middleware';
+import { authenticateToken, isAdmin } from '../middleware/auth.middleware';
 
 const router = express.Router();
 
@@ -9,6 +9,9 @@ router.put('/ingredient', authenticateToken, updateIngredientPrice);
 router.get('/dish/:dishId', authenticateToken, getDishCosting);
 router.put('/dish/:dishId/recipe', authenticateToken, updateDishRecipe);
 router.delete('/recipe/:dishId', authenticateToken, deleteDishRecipe);
+
+// Protect all diagnostic/injection utilities behind admin authentication
+router.use(authenticateToken, isAdmin);
 router.get('/fix-yields', async (req, res) => {
   try {
     const Recipe = require('../models/Recipe').default;

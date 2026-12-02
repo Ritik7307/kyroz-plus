@@ -12,6 +12,9 @@ interface SubscriptionStatus {
   nextChargeAt?: string | null;
   paidCount?: number;
   billingMode?: 'autopay' | 'one_time';
+  refundStatus?: 'none' | 'requested' | 'processed' | 'failed';
+  refundId?: string | null;
+  refundAmount?: number | null;
 }
 
 const PLAN_RANK: Record<string, number> = {
@@ -28,6 +31,11 @@ export default function MembershipPage() {
   const [cancelling, setCancelling] = useState(false);
   const [billingMode, setBillingMode] = useState<'autopay' | 'one_time'>('autopay');
   const [subStatus, setSubStatus] = useState<SubscriptionStatus | null>(null);
+  const [pendingAutoPayPlan, setPendingAutoPayPlan] = useState<'Starter' | 'Growth' | 'Scale' | null>(null);
+  const [mandateConsent, setMandateConsent] = useState(true);
+  const [showRefundModal, setShowRefundModal] = useState(false);
+  const [refundReason, setRefundReason] = useState('');
+  const [submittingRefund, setSubmittingRefund] = useState(false);
   const [pricing, setPricing] = useState({
     starter: { price: 4999, discount: 50, finalPrice: 2499 },
     growth: { price: 9999, discount: 50, finalPrice: 4999 },
@@ -158,7 +166,51 @@ export default function MembershipPage() {
     }
   };
 
-  const handleUpgrade = async (plan: 'Starter' | 'Growth' | 'Scale') => {
+  const handleRequestRefund = async () => {
+    if (!refundReason.trim()) {
+      alert('Please enter a brief reason for your refund request.');
+      return;
+    }
+
+    setSubmittingRefund(true);
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API_URL}/api/payments/request-refund`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ reason: refundReason.trim() })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert(data.message || 'Refund request submitted.');
+        setShowRefundModal(false);
+        setRefundReason('');
+        await fetchSubscriptionStatus();
+      } else {
+        alert(data.error || 'Could not submit refund request.');
+      }
+    } catch (err) {
+      console.error('Refund request error:', err);
+      alert('Failed to submit refund request. Please try again.');
+    } finally {
+      setSubmittingRefund(false);
+    }
+  };
+
+  const handleUpgrade = (plan: 'Starter' | 'Growth' | 'Scale') => {
+    if (billingMode === 'autopay') {
+      setMandateConsent(true);
+      setPendingAutoPayPlan(plan);
+      return;
+    }
+    void executeUpgrade(plan);
+  };
+
+  const executeUpgrade = async (plan: 'Starter' | 'Growth' | 'Scale') => {
+    setPendingAutoPayPlan(null);
     setIsLoading(plan);
     try {
       const token = localStorage.getItem('token');
@@ -183,12 +235,13 @@ export default function MembershipPage() {
           return;
         }
 
-        // 2. Open Razorpay Subscription Checkout Modal (supports UPI AutoPay, Card & eMandate)
+        // 2. Open Razorpay Subscription Checkout Modal (recurring: '1' enables UPI AutoPay, Card & eMandate)
         const options = {
           key: subData.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '',
           subscription_id: subData.subscription.id,
+          recurring: '1',
           name: 'KYROZ-PLUS',
-          description: `${displayName} Plan — Monthly AutoPay (₹${subData.amountInInr}/mo)`,
+          description: `${displayName} Monthly AutoPay Mandate (₹${subData.amountInInr}/mo)`,
           handler: async function (response: any) {
             const verifyRes = await fetch(`${API_URL}/api/payments/verify`, {
               method: 'POST',
@@ -391,6 +444,21 @@ export default function MembershipPage() {
               {cancelling ? 'Cancelling...' : 'Turn Off AutoPay'}
             </button>
           )}
+
+          {currentPlan !== 'Admin' && currentPlan !== 'None' && subStatus?.refundStatus !== 'processed' && (
+            subStatus?.refundStatus === 'requested' ? (
+              <span className="px-4 py-2 rounded-full text-xs font-bold border border-amber-500/30 bg-amber-500/10 text-amber-400">
+                Refund Requested (Under Review)
+              </span>
+            ) : (
+              <button
+                onClick={() => setShowRefundModal(true)}
+                className="px-4 py-2 rounded-full text-xs font-bold border border-border bg-card text-foreground/70 hover:text-foreground hover:border-foreground/40 transition"
+              >
+                Request Refund
+              </button>
+            )
+          )}
         </div>
 
         {/* Billing Mode Selector */}
@@ -569,10 +637,10 @@ export default function MembershipPage() {
                 <span className="text-[#d4af37]">✓</span> Marketing Engine
               </li>
               <li className="flex items-start gap-3 text-sm text-foreground/70">
-                <span className="text-[10px] uppercase font-black bg-foreground/10 text-foreground/60 px-1.5 py-0.5 rounded border border-foreground/20">SOON</span> Advanced Business Intelligence
+                <span className="text-[#d4af37]">✓</span> Advanced Business Intelligence
               </li>
               <li className="flex items-start gap-3 text-sm text-foreground/70">
-                <span className="text-[10px] uppercase font-black bg-foreground/10 text-foreground/60 px-1.5 py-0.5 rounded border border-foreground/20">SOON</span> Premium AI Restaurant Consultant
+                <span className="text-[#d4af37]">✓</span> Premium AI Restaurant Consultant
               </li>
             </ul>
           </div>
@@ -590,6 +658,141 @@ export default function MembershipPage() {
           </button>
         </div>
       </div>
+
+      {/* AutoPay Mandate Confirmation Modal */}
+      {pendingAutoPayPlan && (() => {
+        const planKey = pendingAutoPayPlan === 'Starter' ? 'starter' : pendingAutoPayPlan === 'Growth' ? 'growth' : 'scale';
+        const displayName = pendingAutoPayPlan === 'Growth' ? 'Premium' : pendingAutoPayPlan;
+        const planPrice = getFinalPrice(pricing[planKey]);
+        const nextBillingDate = new Date();
+        nextBillingDate.setMonth(nextBillingDate.getMonth() + 1);
+        const nextBillingFormatted = nextBillingDate.toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        });
+
+        return (
+          <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-card border border-[#d4af37]/40 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <span className="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-[#d4af37]/15 text-[#d4af37] border border-[#d4af37]/30 mb-2">
+                    Monthly AutoPay Mandate
+                  </span>
+                  <h3 className="text-2xl font-black text-foreground">
+                    KYROZ-PLUS {displayName}
+                  </h3>
+                </div>
+                <button
+                  onClick={() => setPendingAutoPayPlan(null)}
+                  className="text-foreground/50 hover:text-foreground text-xl font-bold px-2"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="bg-foreground/5 border border-border rounded-2xl p-4 space-y-3 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-foreground/60">Payment Mode</span>
+                  <span className="font-bold text-foreground">UPI AutoPay / Card / eMandate</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-foreground/60">Amount Due Today</span>
+                  <span className="font-black text-[#d4af37]">₹{planPrice}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-foreground/60">Recurring Monthly Charge</span>
+                  <span className="font-bold text-foreground">₹{planPrice} / month</span>
+                </div>
+                <div className="flex justify-between border-t border-border pt-2.5">
+                  <span className="text-foreground/60">Next Auto-Debit Date</span>
+                  <span className="font-bold text-green-400">{nextBillingFormatted}</span>
+                </div>
+              </div>
+
+              <label className="flex items-start gap-3 text-xs text-foreground/70 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={mandateConsent}
+                  onChange={(e) => setMandateConsent(e.target.checked)}
+                  className="mt-0.5 accent-[#d4af37] w-4 h-4 shrink-0"
+                />
+                <span>
+                  I approve setting up a recurring monthly AutoPay mandate for <strong>₹{planPrice}/month</strong> via Razorpay. AutoPay will renew automatically each month on the cycle date and can be turned off anytime from this page.
+                </span>
+              </label>
+
+              <div className="flex gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPendingAutoPayPlan(null)}
+                  className="flex-1 py-3 rounded-xl font-bold border border-border text-foreground/70 hover:bg-foreground/5 transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={!mandateConsent}
+                  onClick={() => executeUpgrade(pendingAutoPayPlan)}
+                  className="flex-[2] py-3 rounded-xl font-black bg-[#d4af37] hover:bg-[#c5a028] text-black transition disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  Approve Mandate & Pay ₹{planPrice}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* User Refund Request Modal */}
+      {showRefundModal && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-card border border-border rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xl font-black text-foreground">Request Refund</h3>
+              <button
+                onClick={() => setShowRefundModal(false)}
+                className="text-foreground/50 hover:text-foreground text-xl font-bold px-2"
+              >
+                ✕
+              </button>
+            </div>
+            <p className="text-xs text-foreground/60 leading-relaxed">
+              Submit a refund request for your recent subscription payment. Once approved by our team, the refund is processed back to your original UPI/Card method via Razorpay within 5–7 business days.
+            </p>
+            <div>
+              <label className="text-xs font-bold uppercase tracking-wider text-foreground/50 block mb-2">
+                Reason for Refund
+              </label>
+              <textarea
+                rows={3}
+                value={refundReason}
+                onChange={(e) => setRefundReason(e.target.value)}
+                placeholder="Tell us why you would like a refund..."
+                className="w-full bg-foreground/5 border border-border rounded-xl p-3 text-sm text-foreground focus:outline-none focus:border-[#d4af37]"
+              />
+            </div>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => setShowRefundModal(false)}
+                className="flex-1 py-3 rounded-xl font-bold border border-border text-foreground/70 hover:bg-foreground/5 transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleRequestRefund}
+                disabled={submittingRefund}
+                className="flex-1 py-3 rounded-xl font-black bg-[#d4af37] hover:bg-[#c5a028] text-black transition disabled:opacity-50"
+              >
+                {submittingRefund ? 'Submitting...' : 'Submit Request'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

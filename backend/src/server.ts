@@ -166,10 +166,6 @@ if (cluster.isPrimary && process.env.NODE_ENV === 'production') {
   app.use('/api/ai-consultant', aiConsultantRoutes);
   app.use('/api/multi-outlet', multiOutletRoutes);
 
-  app.get('/api/debug-routes', (req, res) => {
-    res.json({ message: 'Routes are active' });
-  });
-
   app.get('/api/health', (req, res) => {
     res.json({ status: 'ok', message: 'KYROZ API is running' });
   });

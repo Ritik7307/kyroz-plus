@@ -428,3 +428,140 @@ export const verifyPremiumPassword = async (req: AuthRequest, res: Response): Pr
     res.status(500).json({ error: 'Server error verifying premium password' });
   }
 };
+
+// --- DPDP ACT 2023: RIGHT TO ERASURE (DIRECT ACCOUNT & DATA DELETION) ---
+export const deleteMyAccount = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const userId = req.user?.userId;
+    const { confirmationText } = req.body || {};
+
+    if (String(confirmationText || '').trim().toUpperCase() !== 'DELETE') {
+      res.status(400).json({ error: 'Please type DELETE to confirm permanent data erasure.' });
+      return;
+    }
+
+    const user = await User.findById(userId);
+    if (!user) {
+      res.status(404).json({ error: 'User account not found' });
+      return;
+    }
+
+    if (user.role === 'admin') {
+      res.status(403).json({ error: 'Platform administrator accounts cannot be self-deleted.' });
+      return;
+    }
+
+    // Cancel any active Razorpay AutoPay subscription immediately so user is never charged again
+    if (user.razorpaySubscriptionId && process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
+      try {
+        const Razorpay = require('razorpay');
+        const rzp = new Razorpay({
+          key_id: process.env.RAZORPAY_KEY_ID,
+          key_secret: process.env.RAZORPAY_KEY_SECRET
+        });
+        await rzp.subscriptions.cancel(user.razorpaySubscriptionId, false);
+      } catch (rzpErr) {
+        console.warn('[DPDP DELETE] Razorpay subscription already ended or skipped:', rzpErr);
+      }
+    }
+
+    // Collect primary account + any child staff / branch location accounts owned by this user
+    const childAccounts = await User.find({ ownerId: user._id }).select('_id phone').lean();
+    const userIds = [user._id, ...childAccounts.map((c: any) => c._id)];
+    const userIdStrings = userIds.map((id) => id.toString());
+
+    const phonesToClean = new Set<string>();
+    if (user.phone) phonesToClean.add(user.phone);
+    childAccounts.forEach((c: any) => {
+      if (c.phone) phonesToClean.add(c.phone);
+    });
+
+    // Dynamically purge all user-scoped MongoDB collections
+    const userScopedModels = [
+      'Session',
+      'Notification',
+      'Customer',
+      'Dish',
+      'MenuItem',
+      'Inventory',
+      'InventoryTransaction',
+      'Kot',
+      'Order',
+      'SalesTransaction',
+      'CostHistory',
+      'Packaging',
+      'PortionMaster',
+      'Premix',
+      'PreparationBatch',
+      'PreparationMaster',
+      'PurchaseEntry',
+      'RawMaterial',
+      'Recipe',
+      'SemiFinishedGood',
+      'Sop',
+      'SopChunk',
+      'SopPacketStock',
+      'Supplier',
+      'Wastage',
+      'WasteRecord',
+      'MarketingSettings',
+      'Subscription'
+    ];
+
+    await Promise.allSettled(
+      userScopedModels.map(async (modelName) => {
+        const Model = require(`../models/${modelName}`).default;
+        if (Model) {
+          await Model.deleteMany({ userId: { $in: userIds } });
+        }
+      })
+    );
+
+    // Clean any queued sync items tied to userIds
+    try {
+      const SyncQueue = require('../models/SyncQueue').default;
+      await SyncQueue.deleteMany({ 'payload.userId': { $in: userIdStrings } });
+    } catch (syncErr) {
+      console.warn('[DPDP DELETE] SyncQueue cleanup skipped:', syncErr);
+    }
+
+    // Clean phone-keyed messaging / reminder collections
+    if (phonesToClean.size > 0) {
+      const phoneList = Array.from(phonesToClean);
+      try {
+        const WhatsappConversation = require('../models/WhatsappConversation').default;
+        const WhatsappMessage = require('../models/WhatsappMessage').default;
+        const convs = await WhatsappConversation.find({ phone: { $in: phoneList } }).select('_id').lean();
+        const convIds = convs.map((c: any) => c._id);
+        if (convIds.length > 0) {
+          await WhatsappMessage.deleteMany({ conversationId: { $in: convIds } });
+        }
+        await WhatsappConversation.deleteMany({ phone: { $in: phoneList } });
+      } catch (waErr) {
+        console.warn('[DPDP DELETE] WhatsApp cleanup skipped:', waErr);
+      }
+
+      const phoneModels = ['PurchaseReminder', 'OnboardingReminder', 'PendingReport', 'LeadRemark', 'WhatsAppOptOut'];
+      await Promise.allSettled(
+        phoneModels.map(async (modelName) => {
+          const Model = require(`../models/${modelName}`).default;
+          if (Model) {
+            await Model.deleteMany({ phone: { $in: phoneList } });
+          }
+        })
+      );
+    }
+
+    // Delete child accounts and the primary user record
+    await User.deleteMany({ ownerId: user._id });
+    await User.findByIdAndDelete(user._id);
+
+    console.log(`[DPDP DELETE] Permanently erased all DB data for user ${user.email} (${user._id})`);
+    res.status(200).json({
+      message: 'Your account and all associated personal and restaurant data have been permanently deleted from our database.'
+    });
+  } catch (error: any) {
+    console.error('Error deleting account & user data:', error);
+    res.status(500).json({ error: 'Failed to delete user data. Please contact support.' });
+  }
+};
